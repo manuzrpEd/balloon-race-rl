@@ -53,3 +53,20 @@ def test_forecast_run_is_never_from_the_future():
     for t in np.arange(17.0, 119.0, 0.5):
         run_time = 12.0 * (sim.latest_cycle(t) + 1)
         assert run_time + 5.0 <= t
+
+
+def test_win_reward_pays_one_balloon_per_race():
+    import numpy as np
+    from gbrace import data, env as E, geo, sim
+    world = data.load_world(splits=("valid",), limit=1)
+    env = E.VecGroups(world, "valid", 4, 8, geo.RULES_2021, "win", seed=3)
+    env.reset()
+    rng = np.random.default_rng(0)
+    paid = 0.0
+    for _ in range(300):
+        _, r, d = env.step(rng.integers(0, sim.N_ACT, env.n))
+        paid += float(r.sum())
+        assert set(np.unique(r)) <= {0.0, 1.0}
+        assert (r[~d] == 0).all()
+    with_winner = sum(1 for res, _, _ in env.finished if res.max() > 0)
+    assert len(env.finished) > 0 and paid == with_winner
