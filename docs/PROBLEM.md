@@ -10,17 +10,15 @@ airspace.
 
 ## Why this project
 
-We wanted a solo RL side project that meets four criteria:
+We wanted a solo RL project that meets four criteria:
 
 1. RL is the core method, not decoration.
 2. It is new, at least in the question asked. Checked, not assumed (see [LITERATURE.md](LITERATURE.md)).
 3. It is meaningful: it answers "what happens if the rules or incentives change".
 4. It shows recognisable behaviour that is fun to show.
 
-Two earlier projects failed. A card-game AI was killed by a near-identical public project. A cycling
-simulator failed because its world had to be invented. So the filters are: a world whose rules are given,
-prior art checked first, an early kill test, laptop-sized compute, and behaviour reachable through the
-action space.
+It also has to be buildable alone: a world whose rules are given rather than invented, prior art checked
+first, an early kill test, laptop-sized compute, and behaviour reachable through the action space.
 
 ## What is given and what is assumed
 
