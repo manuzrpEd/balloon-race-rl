@@ -319,7 +319,7 @@ N_RAY = 8
 RAY_STEP = 25.0
 RAY_N = 32
 OBS_OWN = 17
-OBS_DIM = OBS_OWN + 2 * N_RAY + 8 * N_ALT + 4
+OBS_DIM = OBS_OWN + 1 + 3 * N_RAY + 9 * N_ALT + 4
 PROJ_STEP_H = 1.0
 
 
@@ -361,12 +361,14 @@ def observe(S, out, truth, fc, n_lead, zone, terrain, closed):
     out[k] = ter / 3000.0; k += 1
     out[k] = (lat - 50.0) / 20.0; k += 1
     out[k] = (lon - 10.0) / 40.0; k += 1
-    # rays: distance to the first sea cell and to the first closed cell, in eight directions
+    out[k] = 1.0 if (zn > 0 and not closed[zn]) else 0.0; k += 1      # over land where a landing counts
+    # rays: distance to the first sea cell, closed cell and open-land cell, in eight directions
     for r in range(N_RAY):
         ang = r * math.pi / 4.0
         du, dv = math.sin(ang), math.cos(ang)
         sea_d = 1.0
         closed_d = 1.0
+        land_d = 1.0
         for s in range(1, RAY_N + 1):
             la, lo = _move(lat, lon, du * RAY_STEP / 3.6, dv * RAY_STEP / 3.6, float(s))
             zz, _ = geo_at(zone, terrain, la, lo)
@@ -376,10 +378,13 @@ def observe(S, out, truth, fc, n_lead, zone, terrain, closed):
                 sea_d = (s - 1) / RAY_N
             if zz > 0 and closed[zz] and closed_d == 1.0:
                 closed_d = (s - 1) / RAY_N
-            if sea_d < 1.0 and closed_d < 1.0:
+            if zz > 0 and not closed[zz] and land_d == 1.0:
+                land_d = (s - 1) / RAY_N
+            if sea_d < 1.0 and closed_d < 1.0 and land_d < 1.0:
                 break
         out[k] = sea_d; k += 1
         out[k] = closed_d; k += 1
+        out[k] = land_d; k += 1
     # the forecast at each target height: wind now, and where 6 h and 24 h at that height would lead
     for a in range(N_ALT):
         za = max(ALT[a], ter + CLEAR)
@@ -388,6 +393,7 @@ def observe(S, out, truth, fc, n_lead, zone, terrain, closed):
         out[k] = v / 20.0; k += 1
         la, lo, tt = lat, lon, t
         trouble = 1.0
+        land_in = 1.0
         e6 = 0.0
         n6 = 0.0
         for h in range(24):
@@ -397,6 +403,8 @@ def observe(S, out, truth, fc, n_lead, zone, terrain, closed):
             zz, _ = geo_at(zone, terrain, la, lo)
             if trouble == 1.0 and (zz < 0 or (zz > 0 and closed[zz])):
                 trouble = h / 24.0
+            if land_in == 1.0 and zz > 0 and not closed[zz]:
+                land_in = h / 24.0
             if h == 5:
                 e6 = (lo - lon) * math.cos(lat * math.pi / 180.0) * 111.2
                 n6 = (la - lat) * 111.2
@@ -407,6 +415,7 @@ def observe(S, out, truth, fc, n_lead, zone, terrain, closed):
         out[k] = (la - lat) * 111.2 / 1500.0; k += 1
         out[k] = (dist_km(S[S_LAT0], S[S_LON0], la, lo) - d0) / 1000.0; k += 1
         out[k] = trouble if zz != 0 else min(trouble, 0.99); k += 1
+        out[k] = land_in; k += 1                                      # hours until this height is over open land
     # the wind the balloon feels now, and how wrong the forecast is here
     ut, vt = wind(truth, fc, n_lead, win, -1, t, z, lat, lon)
     uf, vf = wind(truth, fc, n_lead, win, cyc, t, z, lat, lon)
