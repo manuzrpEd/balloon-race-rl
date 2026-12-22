@@ -21,14 +21,14 @@ LAT_MAX, LAT_MIN = 72, 30          # degrees north, stored north to south
 LON_MIN, LON_MAX = -30, 60         # degrees east
 
 # European editions inside the archive (2021 onward): site, lat, lon, launch hour UTC on that date.
-# 2024: launched 14 September at 22:30 CEST (FAI press releases). 2026: 28 August 23:31 UTC (a team's
-# public debrief page). 2022: the date is from the Wikipedia table and the real launch was at 16:00 local;
-# 2021 and 2025 dates are from the Wikipedia table only and may be off by a few days.
+# 2021: 21 August about 21:30 local (FAI report). 2024: 14 September 22:30 CEST (FAI press releases).
+# 2025: 5 September (FAI press release); the hour is assumed. 2026: 28 August 23:31 UTC (a team's public
+# debrief page). 2022: the date is from the Wikipedia table; the real launch was at 16:00 local.
 RACES = {
-    "2021-08-21": ("Torun", 53.01, 18.60, 20.0),
+    "2021-08-21": ("Torun", 53.01, 18.60, 19.5),
     "2022-09-02": ("St. Gallen", 47.42, 9.37, 20.0),
     "2024-09-14": ("Munster", 51.96, 7.63, 20.5),
-    "2025-09-09": ("Metz", 49.12, 6.18, 20.0),
+    "2025-09-05": ("Metz", 49.12, 6.18, 20.0),
     "2026-08-28": ("Gladbeck", 51.57, 6.99, 23.5),
 }
 SEASON_STARTS = ("08-11", "08-16", "08-21", "08-26", "08-31", "09-05", "09-10", "09-15", "09-20",
