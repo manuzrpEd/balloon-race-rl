@@ -34,6 +34,11 @@ RACES = {
 SEASON_STARTS = ("08-11", "08-16", "08-21", "08-26", "08-31", "09-05", "09-10", "09-15", "09-20",
                  "09-25", "09-30", "10-05", "10-10")
 YEARS = (2021, 2022, 2023, 2024, 2025, 2026)
+# More training weather from just before and just after the race season, training years only.
+# The validation and test windows are untouched.
+EXTRA_TRAIN_STARTS = ("07-12", "07-17", "07-22", "07-27", "08-01", "08-06",
+                      "10-15", "10-20", "10-25", "10-30", "11-04", "11-09")
+TRAIN_YEARS = (2021, 2022, 2023, 2024)
 
 
 @dataclass(frozen=True)
@@ -61,6 +66,9 @@ def all_windows() -> list[Window]:
                 continue
             split = "test" if year == 2026 else "valid" if year == 2025 else "train"
             out.append(Window(start, split))
+    for year in TRAIN_YEARS:
+        for md in EXTRA_TRAIN_STARTS:
+            out.append(Window(_utc(f"{year}-{md}"), "train"))
     return out
 
 
