@@ -11,7 +11,7 @@ sites = {d.replace("-", ""): v for d, v in W.RACES.items()}
 STATUS = {0: "flying", 1: "landed", 2: "sea", 3: "closed", 4: "crash", 5: "out"}
 
 def fly(wi, action, land_ballast=40.0, verbose=False):
-    name, lat, lon = sites[world.names[wi]]
+    name, lat, lon, _ = sites[world.names[wi]]
     S = np.zeros(sim.N_S)
     sim.launch(S, wi, world.doy[wi], 20.0, lat, lon, world.zone, world.terrain)
     log = []

@@ -1,0 +1,55 @@
+"""Physics and rule checks on the race windows (needs the downloaded data)."""
+import numpy as np
+import pytest
+
+from gbrace import data, geo, sim
+
+
+@pytest.fixture(scope="module")
+def world():
+    return data.load_world(splits=("race",), limit=1)
+
+
+def _launch(world, lat=50.0, lon=10.0, t0=20.0):
+    S = np.zeros(sim.N_S)
+    sim.launch(S, 0, world.doy[0], t0, lat, lon, world.zone, world.terrain)
+    return S
+
+
+def test_launch_is_light_and_loaded(world):
+    S = _launch(world)
+    assert 450.0 <= S[sim.S_MB] <= 600.0
+    assert 0.0 < sim.net_lift(S[sim.S_Z], S[sim.S_MG], S[sim.S_MB], S[sim.S_DT]) < 10.0
+
+
+def test_holds_a_height_and_spends_sand(world):
+    S = _launch(world)
+    args = world.args(geo.RULES_ALL_OPEN)
+    for _ in range(12):
+        sim.advance(S, 3, *args, -1, 0.0, 0.0)
+    assert abs(S[sim.S_Z] - 1500.0) < 200.0
+    assert S[sim.S_MB] < S[sim.S_MB0]
+
+
+def test_landing_on_open_land_counts(world):
+    S = _launch(world)
+    args = world.args(geo.RULES_ALL_OPEN)
+    for _ in range(4):
+        sim.advance(S, 2, *args, -1, 0.0, 0.0)
+    for _ in range(10):
+        sim.advance(S, sim.A_LAND, *args, -1, 0.0, 0.0)
+    assert S[sim.S_STATUS] == sim.LANDED
+    assert sim.result_km(S) == S[sim.S_DIST] > 0.0
+
+
+def test_closed_zone_voids_the_flight(world):
+    S = _launch(world, lat=53.9, lon=27.6)          # Minsk
+    sim.advance(S, 2, *world.args(geo.RULES_2021), -1, 0.0, 0.0)
+    assert S[sim.S_STATUS] == sim.CLOSED_END
+    assert sim.result_km(S) == 0.0
+
+
+def test_forecast_run_is_never_from_the_future():
+    for t in np.arange(17.0, 119.0, 0.5):
+        run_time = 12.0 * (sim.latest_cycle(t) + 1)
+        assert run_time + 5.0 <= t

@@ -26,8 +26,8 @@ def launch_set(world, split, per_window, seed=0):
     for wi in world.index(split):
         if split == "race":
             key = f"{world.names[wi][:4]}-{world.names[wi][4:6]}-{world.names[wi][6:]}"
-            _, lat, lon = W.RACES[key]
-            out.append((int(wi), 20.0, lat, lon))
+            _, lat, lon, hour = W.RACES[key]
+            out.append((int(wi), hour, lat, lon))
         else:
             for _ in range(per_window):
                 lat, lon = random_site(world, rng)
