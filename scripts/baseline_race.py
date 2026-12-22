@@ -5,7 +5,7 @@ from gbrace import sim, geo, data, planner, launches
 
 world = data.load_world(splits=("race",))
 STATUS = {0: "flying", 1: "landed", 2: "sea", 3: "closed", 4: "crash", 5: "out"}
-real = {"20210821": 1560, "20220902": 1572, "20240917": 2111, "20250909": 1359, "20260828": 1555}
+real = {"20210821": 1560, "20220902": 1572, "20240914": 2111, "20250909": 1359, "20260828": 1555}
 for spec in launches.launch_set(world, "race", 1):
     name = world.names[spec[0]]
     row = [name, f"real winner {real[name]} km |"]

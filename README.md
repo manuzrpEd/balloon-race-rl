@@ -7,4 +7,6 @@ real archived forecasts. Private project.
 - [Literature and prior art](docs/LITERATURE.md)
 - [Decisions and results log](docs/DECISIONS.md)
 
-Wind data: NOAA Global Forecast System, from NOAA's open archive on AWS. Borders and coastlines: Natural Earth.
+Wind data: [NOAA Global Forecast System](https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast),
+from [NOAA's open archive on AWS](https://registry.opendata.aws/noaa-gfs-bdp-pds/). Borders and coastlines:
+[Natural Earth](https://www.naturalearthdata.com/).
