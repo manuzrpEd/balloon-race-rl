@@ -1,0 +1,89 @@
+"""Weather windows: which five-day blocks of archived wind the project uses, and how they are split.
+
+A window starts at 00 UTC on its date and lasts WINDOW_H hours. Launches happen in its first day,
+so a flight of up to four days fits inside it.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+
+WINDOW_H = 120            # hours of true wind per window
+TRUTH_STEP_H = 3          # spacing of the true wind fields
+CYCLE_STEP_H = 12         # a new forecast every 12 h (00 and 12 UTC runs)
+FIRST_CYCLE_H = 12        # first forecast run used, hours after the window start
+LEAD_STEP_H = 6           # spacing of forecast lead times
+MAX_LEAD_H = 96           # longest lead kept
+FORECAST_DELAY_H = 5      # a run becomes usable this long after its nominal time
+
+LEVELS_HPA = (1000, 975, 950, 925, 900, 850, 800, 750, 700, 650, 600, 550, 500)
+LAT_MAX, LAT_MIN = 72, 30          # degrees north, stored north to south
+LON_MIN, LON_MAX = -30, 60         # degrees east
+
+# European editions inside the archive (2021 onward). Launch dates and sites as listed in the
+# Wikipedia results table (CC BY-SA), read through a summary and not yet checked line by line.
+RACES = {
+    "2021-08-21": ("Torun", 53.01, 18.60),
+    "2022-09-02": ("St. Gallen", 47.42, 9.37),
+    "2024-09-17": ("Munster", 51.96, 7.63),
+    "2025-09-09": ("Metz", 49.12, 6.18),
+    "2026-08-28": ("Gladbeck", 51.57, 6.99),
+}
+SEASON_STARTS = ("08-11", "08-16", "08-21", "08-26", "08-31", "09-05", "09-10", "09-15", "09-20",
+                 "09-25", "09-30", "10-05", "10-10")
+YEARS = (2021, 2022, 2023, 2024, 2025, 2026)
+
+
+@dataclass(frozen=True)
+class Window:
+    start: datetime
+    split: str          # "train", "valid", "test" or "race"
+
+    @property
+    def name(self) -> str:
+        return self.start.strftime("%Y%m%d")
+
+
+def _utc(text: str) -> datetime:
+    return datetime.strptime(text, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+
+
+def all_windows() -> list[Window]:
+    """Race windows first, then the seasonal grid. A grid window that overlaps a race window is dropped."""
+    races = [Window(_utc(d), "race") for d in RACES]
+    out = list(races)
+    for year in YEARS:
+        for md in SEASON_STARTS:
+            start = _utc(f"{year}-{md}")
+            if any(abs((start - r.start).total_seconds()) < WINDOW_H * 3600 for r in races):
+                continue
+            split = "test" if year == 2026 else "valid" if year == 2025 else "train"
+            out.append(Window(start, split))
+    return out
+
+
+def download_order() -> list[Window]:
+    """Races first, then the grid interleaved across years so a partial download is still balanced."""
+    wins = all_windows()
+    races = [w for w in wins if w.split == "race"]
+    rest = [w for w in wins if w.split != "race"]
+    rest.sort(key=lambda w: (w.start.strftime("%m%d"), w.start.year))
+    half = rest[::2] + rest[1::2]
+    return races + half
+
+
+def truth_hours() -> list[int]:
+    return list(range(0, WINDOW_H + 1, TRUTH_STEP_H))
+
+
+def cycle_hours() -> list[int]:
+    return list(range(FIRST_CYCLE_H, WINDOW_H, CYCLE_STEP_H))
+
+
+def lead_hours(cycle_h: int) -> list[int]:
+    last = min(MAX_LEAD_H, WINDOW_H - cycle_h)
+    return list(range(0, last + 1, LEAD_STEP_H))
+
+
+def when(window: Window, hours: float) -> datetime:
+    return window.start + timedelta(hours=hours)
