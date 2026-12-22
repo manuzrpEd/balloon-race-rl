@@ -10,7 +10,7 @@ airspace.
 
 ## Why this project
 
-The owner wanted a solo RL side project that meets four criteria:
+We wanted a solo RL side project that meets four criteria:
 
 1. RL is the core method, not decoration.
 2. It is new, at least in the question asked. Checked, not assumed (see [LITERATURE.md](LITERATURE.md)).
@@ -70,9 +70,9 @@ The project stops if K2 and K3 both fail.
 - The only real-flight benchmark is the published winner's distance and duration per year. Live tracker
   data is off limits (it would be scraping).
 
-## Constraints from the owner
+## Our constraints
 
 - Everything is done independently. Never contact, or suggest contacting, any person or organisation.
 - No scraped data. Only published statistics and openly licensed data, with the licence checked first.
-- The work stays private. Nothing is published without the owner's say.
+- The work stays private. We publish nothing until we decide to.
 - Windows 11 laptop, 4 physical cores, no GPU. Runs of hours to overnight are fine.
