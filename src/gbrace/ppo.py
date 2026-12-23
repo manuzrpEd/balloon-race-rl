@@ -61,13 +61,13 @@ def summarise(final):
 
 
 def train(name, steps, n_env=1024, horizon=128, lr=3e-4, gamma=0.999, lam=0.95, clip=0.2, epochs=4,
-          batch=8192, ent0=0.01, ent1=0.002, seed=0, rules=geo.RULES_2021, init=None, hidden=256):
+          batch=8192, ent0=0.01, ent1=0.002, seed=0, rules=geo.RULES_2021, init=None, hidden=256, noise=0.0):
     torch.manual_seed(seed)
     torch.set_num_threads(4)
     out = RUNS / name
     out.mkdir(parents=True, exist_ok=True)
     world = data.load_world(splits=("train", "valid"))
-    envs = E.VecRace(world, "train", n_env, rules, seed)
+    envs = E.VecRace(world, "train", n_env, rules, seed, noise)
     valid = launches.launch_set(world, "valid", 12, seed=123)
     net = Net(hidden=hidden)
     if init:
@@ -139,7 +139,7 @@ def train(name, steps, n_env=1024, horizon=128, lr=3e-4, gamma=0.999, lam=0.95, 
                    train_km=float(fin[:, 0].mean()), train_landed=float((fin[:, 1] == sim.LANDED).mean()),
                    train_hours=float(fin[:, 2].mean()), episodes=int(len(fin)))
         if u % 5 == 4 or u == n_upd - 1:
-            s = summarise(E.fly_policy(world, rules, valid, greedy(net)))
+            s = summarise(E.fly_policy(world, rules, valid, greedy(net), noise))
             row.update({"valid_" + k: v for k, v in s.items()})
             torch.save(net.state_dict(), out / "last.pt")
             if s["mean_km"] > best:
@@ -157,5 +157,6 @@ if __name__ == "__main__":
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--init", default=None)
     ap.add_argument("--hidden", type=int, default=256)
+    ap.add_argument("--noise", type=float, default=0.0, help="1 = uncertain balloon and air")
     args = ap.parse_args()
-    train(args.name, args.steps, seed=args.seed, init=args.init, hidden=args.hidden)
+    train(args.name, args.steps, seed=args.seed, init=args.init, hidden=args.hidden, noise=args.noise)

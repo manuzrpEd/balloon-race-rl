@@ -9,8 +9,9 @@ OBS_DIM = sim.OBS_DIM + sim.N_ACT          # the simulator's observation plus th
 
 
 class VecRace:
-    def __init__(self, world, split, n, closed, seed=0):
+    def __init__(self, world, split, n, closed, seed=0, noise=0.0):
         self.world = world
+        self.noise = noise
         self.wins = world.index(split)
         self.n = n
         self.args = world.args(closed)
@@ -27,8 +28,12 @@ class VecRace:
             wi = int(self.rng.choice(self.wins))
             lat, lon = launches.random_site(self.world, self.rng)
             spec = (wi, float(self.rng.uniform(*launches.T0_RANGE)), lat, lon)
+            seed = int(self.rng.integers(1, 2 ** 30))
+        else:
+            seed = launches.spec_seed(spec)
         wi, t0, lat, lon = spec
-        sim.launch(self.S[i], wi, self.world.doy[wi], t0, lat, lon, self.world.zone, self.world.terrain)
+        sim.launch(self.S[i], wi, self.world.doy[wi], t0, lat, lon, self.world.zone, self.world.terrain,
+                   self.noise, seed)
 
     def reset(self, specs=None):
         for i in range(self.n):
@@ -59,9 +64,9 @@ class VecRace:
         return self.obs, self.reward, self.done
 
 
-def fly_policy(world, closed, specs, act_fn):
+def fly_policy(world, closed, specs, act_fn, noise=0.0):
     """Fly fixed launches with a policy (obs batch -> actions). Returns final states, one row per launch."""
-    env = VecRace(world, "train", len(specs), closed)
+    env = VecRace(world, "train", len(specs), closed, noise=noise)
     obs = env.reset(specs)
     final = np.zeros((len(specs), sim.N_S))
     alive = np.ones(len(specs), np.bool_)
@@ -224,7 +229,7 @@ def fly_groups(world, closed, specs, act_fns, size, seed=0):
 
 
 # ---------------------------------------------------------------- a learned pilot that looks ahead
-def fly_lookahead(world, closed, specs, net, spread=2.0, max_steps=200, progress=None):
+def fly_lookahead(world, closed, specs, net, spread=2.0, max_steps=200, progress=None, noise=0.0):
     """Fly fixed launches with a learned pilot that tries every action in imagination before choosing.
 
     At each decision, for every action and every wind offset, an imagined copy of the balloon takes that
@@ -237,7 +242,7 @@ def fly_lookahead(world, closed, specs, net, spread=2.0, max_steps=200, progress
     bias = planner.bias_set(spread)
     B = len(bias)
     args = world.args(closed)
-    real = VecRace(world, "train", n, closed)
+    real = VecRace(world, "train", n, closed, noise=noise)
     real.reset(specs)
     final = np.zeros((n, sim.N_S))
     alive = np.ones(n, np.bool_)
@@ -252,6 +257,9 @@ def fly_lookahead(world, closed, specs, net, spread=2.0, max_steps=200, progress
             break
         m = idx.size * A * B
         S = np.repeat(real.S[idx], A * B, axis=0)
+        if real.noise > 0.0:                      # imagined flights meet different air than the real one
+            S[:, sim.S_RNG] = (np.arange(m) * 7919 + step * 104729 + 13) % 2147483647
+            S[:, sim.S_LEAKF] = 1.0
         first = np.tile(np.repeat(np.arange(A), B), idx.size).astype(np.int64)
         bu = np.tile(bias[:, 0], idx.size * A)
         bv = np.tile(bias[:, 1], idx.size * A)

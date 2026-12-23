@@ -43,6 +43,15 @@ BALLAST_MAX = 600.0        # kg, cap on ballast at launch
 DB_MAX = 25.0              # kg of sand per physics step
 DV_MAX = 40.0              # kg of lift valved per physics step
 R_EARTH = 6371.0           # km
+# What a crew cannot calculate in advance (only active when a flight is launched with noise > 0).
+# All sizes are assumptions, fixed before any comparison was run. See docs/DECISIONS.md.
+LEAK_SD = 0.5              # spread of the log of the per-flight leak rate (about 0.3 to 0.8 % per hour)
+SUN_SD = 0.275             # spread of the solar heating factor around 1 (cloud cover)
+SUN_MIN, SUN_MAX = 0.55, 1.375   # overcast and clear sky, as factors on the nominal 16 K
+SUN_TAU = 6.0 * 3600.0     # s, how long cloud conditions persist
+WAIR_TAU = 300.0           # s, how long a patch of rising or sinking air persists
+WAIR_CALM = 0.10           # m/s, typical vertical air speed at night, over sea, or high up
+WAIR_DAY = 0.3             # m/s, by day over land below 2,000 m above ground (thermals)
 
 ALT = np.array([300.0, 600.0, 1000.0, 1500.0, 2000.0, 2500.0, 3000.0, 3500.0, 4200.0, 5000.0])
 N_ALT = ALT.size
@@ -52,8 +61,8 @@ N_ACT = N_ALT + 2
 
 # state indices
 S_LAT, S_LON, S_Z, S_MG, S_MB, S_DT, S_T, S_LAT0, S_LON0, S_STATUS, S_W, S_WIN, S_DOY, S_DIST, S_MG0, \
-    S_T0, S_MB0 = range(17)
-N_S = 17
+    S_T0, S_MB0, S_NOISE, S_LEAKF, S_SUN, S_WLAT, S_WAIR, S_RNG = range(23)
+N_S = 23
 FLYING, LANDED, SEA_END, CLOSED_END, CRASH_END, OUT_END = 0.0, 1.0, 2.0, 3.0, 4.0, 5.0
 
 GEO_STEP = 0.1
@@ -160,6 +169,18 @@ def latest_cycle(t):
 
 
 @njit(cache=True)
+def _gauss(S):
+    """A standard normal draw from the balloon's own random stream (so every method meets the same air)."""
+    si = np.int64(S[S_RNG])
+    si = (si * 1103515245 + 12345) & 0x7FFFFFFF
+    u1 = (si + 1.0) / 2147483649.0
+    si = (si * 1103515245 + 12345) & 0x7FFFFFFF
+    u2 = (si + 1.0) / 2147483649.0
+    S[S_RNG] = si
+    return math.sqrt(-2.0 * math.log(u1)) * math.cos(2.0 * math.pi * u2)
+
+
+@njit(cache=True)
 def net_lift(z, mg, mb, dT):
     ta = temp(z)
     return mg * (RATIO * (ta + dT) / ta - 1.0) - (M_FIX + mb)
@@ -195,6 +216,14 @@ def advance(S, action, truth, fc, n_lead, zone, terrain, closed, cyc, bu, bv):
     doy = S[S_DOY]
     w = S[S_W]
     status = FLYING
+    # The uncertain balloon and air. A planner that imagines a flight calls this on a copy whose random
+    # stream it has replaced, so it meets the same kind of air but not the air that will really come.
+    noise = S[S_NOISE]
+    real = noise > 0.0
+    leak = LEAK * S[S_LEAKF]
+    sun_x, w_x, w_air, sun_f = S[S_SUN], S[S_WLAT], S[S_WAIR], 1.0
+    a_sun = math.exp(-DT / SUN_TAU)
+    a_w = math.exp(-DT / WAIR_TAU)
     for _ in range(N_SUB):
         zn, ter = geo_at(zone, terrain, lat, lon)
         if zn < 0 or t >= T_END:
@@ -204,13 +233,13 @@ def advance(S, action, truth, fc, n_lead, zone, terrain, closed, cyc, bu, bv):
             status = CLOSED_END
             break
         ta = temp(z)
-        mg *= 1.0 - LEAK * DT / 3600.0
+        mg *= 1.0 - leak * DT / 3600.0
         # vent whatever does not fit
         mfull = full_gas(z, dT)
         if mg > mfull:
             mg = mfull
         n = net_lift(z, mg, mb, dT)
-        w_now = speed_for(n, z)
+        w_now = speed_for(n, z) + w_air           # what the variometer shows, air motion included
         # ---- the pilot rule
         want = False
         n_star = 0.0
@@ -218,7 +247,7 @@ def advance(S, action, truth, fc, n_lead, zone, terrain, closed, cyc, bu, bv):
             w_des = -2.5 if z - ter > 150.0 else -1.2
             if w_now > 0.7 * w_des or w_now < 1.3 * w_des:
                 want = True
-                n_star = lift_for(w_des, z)
+                n_star = lift_for(w_des - w_air, z)
         else:
             if action == A_FREE:
                 floor = ter + CLEAR
@@ -229,16 +258,21 @@ def advance(S, action, truth, fc, n_lead, zone, terrain, closed, cyc, bu, bv):
                 active = True
             if active:
                 err = zt - z
+                # Near the target the crew rides through rising and sinking air and only trims its own
+                # lift. Far from the target (more than 300 m), or close to the ground, it also works
+                # against the air motion.
+                far = abs(err) > 300.0 or z - ter < 150.0
+                w_ref = w_now if far else w_now - w_air
                 if abs(err) <= 100.0:
-                    if abs(w_now) > 0.4:
+                    if abs(w_ref) > 0.4:
                         want = True
                         n_star = 0.0
                 else:
                     w_des = min(2.5, max(-2.5, err / 300.0))
-                    same = w_now * w_des > 0.0
-                    if (not same) or abs(w_now) < 0.6 * abs(w_des) or abs(w_now) > 1.5 * abs(w_des):
+                    same = w_ref * w_des > 0.0
+                    if (not same) or abs(w_ref) < 0.6 * abs(w_des) or abs(w_ref) > 1.5 * abs(w_des):
                         want = True
-                        n_star = lift_for(w_des, z)
+                        n_star = lift_for(w_des - w_air, z) if far else lift_for(w_des, z)
         if want:
             if n_star > n:
                 db = min(n_star - n, mb, DB_MAX)
@@ -260,6 +294,14 @@ def advance(S, action, truth, fc, n_lead, zone, terrain, closed, cyc, bu, bv):
                 z_eq = z + (r_here - rho_eq) / (r_here * 1.0e-4)      # density falls about 1e-4 per m
             if z + dz > z_eq:
                 dz = max(0.0, z_eq - z)
+        s_el = sin_sun(lat, lon, doy + t / 24.0, t % 24.0)
+        if real:
+            sun_x = a_sun * sun_x + math.sqrt(1.0 - a_sun * a_sun) * _gauss(S)
+            w_x = a_w * w_x + math.sqrt(1.0 - a_w * a_w) * _gauss(S)
+            thermal = s_el > 0.1 and zn > 0 and z - ter < 2000.0
+            w_air = noise * (WAIR_DAY if thermal else WAIR_CALM) * w_x
+            sun_f = min(SUN_MAX, max(SUN_MIN, 1.0 + noise * SUN_SD * sun_x))
+            dz += w_air * DT
         z_new = z + dz
         u, v = wind(truth, fc, n_lead, win, cyc, t, z, lat, lon)
         u += bu
@@ -267,8 +309,7 @@ def advance(S, action, truth, fc, n_lead, zone, terrain, closed, cyc, bu, bv):
         lat += v * DT / (R_EARTH * 1000.0) * 180.0 / math.pi
         lon += u * DT / (R_EARTH * 1000.0 * math.cos(lat * math.pi / 180.0)) * 180.0 / math.pi
         # gas temperature: relax to the day or night value, plus adiabatic change with height
-        s_el = sin_sun(lat, lon, doy + t / 24.0, t % 24.0)
-        dT_eq = DT_NIGHT + (DT_DAY - DT_NIGHT) * min(1.0, max(0.0, s_el / 0.35))
+        dT_eq = DT_NIGHT + (DT_DAY * sun_f - DT_NIGHT) * min(1.0, max(0.0, s_el / 0.35))
         dT += (dT_eq - dT) * DT / TAU - LAPSE_GAP * dz
         z = z_new
         t += DT / 3600.0
@@ -286,12 +327,14 @@ def advance(S, action, truth, fc, n_lead, zone, terrain, closed, cyc, bu, bv):
             break
     S[S_LAT], S[S_LON], S[S_Z], S[S_MG], S[S_MB], S[S_DT], S[S_T] = lat, lon, z, mg, mb, dT, t
     S[S_W] = w
+    if real:
+        S[S_SUN], S[S_WLAT], S[S_WAIR] = sun_x, w_x, w_air
     S[S_STATUS] = status
     S[S_DIST] = dist_km(S[S_LAT0], S[S_LON0], lat, lon)
 
 
 @njit(cache=True)
-def launch(S, win, doy, t0, lat, lon, zone, terrain):
+def launch(S, win, doy, t0, lat, lon, zone, terrain, noise=0.0, seed=0):
     """Put a full balloon on the ground at the launch site, light enough to climb gently."""
     zn, ter = geo_at(zone, terrain, lat, lon)
     s_el = sin_sun(lat, lon, doy + t0 / 24.0, t0 % 24.0)
@@ -306,6 +349,13 @@ def launch(S, win, doy, t0, lat, lon, zone, terrain):
     S[S_LAT], S[S_LON], S[S_Z], S[S_MG], S[S_MB], S[S_DT], S[S_T] = lat, lon, z, mg, mb, dT, t0
     S[S_LAT0], S[S_LON0], S[S_WIN], S[S_DOY], S[S_MG0], S[S_T0], S[S_MB0] = lat, lon, win, doy, mg, t0, mb
     S[S_STATUS] = FLYING
+    S[S_LEAKF] = 1.0
+    if noise > 0.0:
+        S[S_NOISE] = noise
+        S[S_RNG] = float((seed * 2654435761 + 12345) % 2147483647)
+        S[S_LEAKF] = math.exp(noise * LEAK_SD * _gauss(S))
+        S[S_SUN] = _gauss(S)
+        S[S_WLAT] = _gauss(S)
 
 
 @njit(cache=True)
@@ -319,7 +369,7 @@ N_RAY = 8
 RAY_STEP = 25.0
 RAY_N = 32
 OBS_OWN = 17
-OBS_DIM = OBS_OWN + 1 + 3 * N_RAY + 9 * N_ALT + 4
+OBS_DIM = OBS_OWN + 1 + 3 * N_RAY + 16 * N_ALT + 8 + 4
 PROJ_STEP_H = 1.0
 
 
@@ -351,7 +401,7 @@ def observe(S, out, truth, fc, n_lead, zone, terrain, closed, model_cyc=-1, bu=0
     out[k] = S[S_MG] / S[S_MG0]; k += 1
     out[k] = S[S_DT] / 15.0; k += 1
     out[k] = vol / V_MAX; k += 1
-    out[k] = S[S_W] / 3.0; k += 1
+    out[k] = (S[S_W] + S[S_WAIR]) / 3.0; k += 1                       # what the variometer shows
     out[k] = sin_sun(lat, lon, S[S_DOY] + t / 24.0, t % 24.0); k += 1
     out[k] = math.sin(lst); k += 1
     out[k] = math.cos(lst); k += 1
@@ -411,6 +461,30 @@ def observe(S, out, truth, fc, n_lead, zone, terrain, closed, model_cyc=-1, bu=0
                 e6 = (lo - lon) * math.cos(lat * math.pi / 180.0) * 111.2
                 n6 = (la - lat) * 111.2
         zz, _ = geo_at(zone, terrain, la, lo)
+        la24, lo24, zz24 = la, lo, zz
+        # the same track carried on to 48 h and 72 h, in two-hour steps
+        trouble72 = trouble * 24.0 / 72.0 if trouble < 1.0 else 1.0
+        gain48 = 0.0
+        land48 = 0.0
+        for h in range(24):
+            uu, vv = wind(truth, fc, n_lead, win, cyc, tt, za, la, lo)
+            la, lo = _move(la, lo, uu, vv, 2.0)
+            tt += 2.0
+            zf, _ = geo_at(zone, terrain, la, lo)
+            if trouble72 == 1.0 and (zf < 0 or (zf > 0 and closed[zf])):
+                trouble72 = (24.0 + 2.0 * h) / 72.0
+            if h == 11:
+                gain48 = dist_km(S[S_LAT0], S[S_LON0], la, lo) - d0
+                land48 = 1.0 if (zf > 0 and not closed[zf]) else 0.0
+        zf, _ = geo_at(zone, terrain, la, lo)
+        out[k] = gain48 / 1500.0; k += 1
+        out[k] = land48; k += 1
+        out[k] = (dist_km(S[S_LAT0], S[S_LON0], la, lo) - d0) / 2000.0; k += 1
+        out[k] = 1.0 if (zf > 0 and not closed[zf]) else 0.0; k += 1
+        out[k] = (lo - lon) * math.cos(lat * math.pi / 180.0) * 111.2 / 3000.0; k += 1
+        out[k] = (la - lat) * 111.2 / 3000.0; k += 1
+        out[k] = trouble72; k += 1
+        la, lo, zz = la24, lo24, zz24
         out[k] = e6 / 500.0; k += 1
         out[k] = n6 / 500.0; k += 1
         out[k] = (lo - lon) * math.cos(lat * math.pi / 180.0) * 111.2 / 1500.0; k += 1
@@ -418,6 +492,51 @@ def observe(S, out, truth, fc, n_lead, zone, terrain, closed, model_cyc=-1, bu=0
         out[k] = (dist_km(S[S_LAT0], S[S_LON0], la, lo) - d0) / 1000.0; k += 1
         out[k] = trouble if zz != 0 else min(trouble, 0.99); k += 1
         out[k] = land_in; k += 1                                      # hours until this height is over open land
+    # one track that changes height: every 6 h it moves to the height whose wind carries it away fastest
+    la, lo, tt = lat, lon, t
+    za = z
+    g24 = 0.0
+    g48 = 0.0
+    l24 = 0.0
+    l48 = 0.0
+    first = 0.0
+    trb = 1.0
+    for h in range(36):
+        if h % 3 == 0:
+            ex = (lo - S[S_LON0]) * math.cos(la * math.pi / 180.0)
+            ey = la - S[S_LAT0]
+            nn = math.sqrt(ex * ex + ey * ey)
+            best = -1.0e9
+            for a in range(N_ALT):
+                zc = max(ALT[a], ter + CLEAR)
+                uu, vv = wind(truth, fc, n_lead, win, cyc, tt, zc, la, lo)
+                sc = (uu * ex + vv * ey) / nn if nn > 0.2 else math.sqrt(uu * uu + vv * vv)
+                if sc > best:
+                    best = sc
+                    za = zc
+                    if h == 0:
+                        first = a / N_ALT
+        uu, vv = wind(truth, fc, n_lead, win, cyc, tt, za, la, lo)
+        la, lo = _move(la, lo, uu, vv, 2.0)
+        tt += 2.0
+        zf, _ = geo_at(zone, terrain, la, lo)
+        if trb == 1.0 and (zf < 0 or (zf > 0 and closed[zf])):
+            trb = h / 36.0
+        if h == 11:
+            g24 = dist_km(S[S_LAT0], S[S_LON0], la, lo) - d0
+            l24 = 1.0 if (zf > 0 and not closed[zf]) else 0.0
+        if h == 23:
+            g48 = dist_km(S[S_LAT0], S[S_LON0], la, lo) - d0
+            l48 = 1.0 if (zf > 0 and not closed[zf]) else 0.0
+    zf, _ = geo_at(zone, terrain, la, lo)
+    out[k] = g24 / 1000.0; k += 1
+    out[k] = g48 / 1500.0; k += 1
+    out[k] = (dist_km(S[S_LAT0], S[S_LON0], la, lo) - d0) / 2000.0; k += 1
+    out[k] = l24; k += 1
+    out[k] = l48; k += 1
+    out[k] = 1.0 if (zf > 0 and not closed[zf]) else 0.0; k += 1
+    out[k] = trb; k += 1
+    out[k] = first; k += 1
     # the wind the balloon feels now, and how wrong the forecast is here
     ut, vt = wind(truth, fc, n_lead, win, model_cyc, t, z, lat, lon)
     ut += bu

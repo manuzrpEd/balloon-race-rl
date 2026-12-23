@@ -121,18 +121,25 @@ def bias_set(spread: float) -> np.ndarray:
 
 
 def fly_mpc(world, closed, launch_spec, spread=0.0, hindsight=False, n_pop=384, n_gen=3, replan_blocks=1,
-            seed=0, trace=None):
+            seed=0, trace=None, noise=0.0):
     """Fly one launch with the re-planning optimiser. Returns the final state."""
     args = world.args(closed)
     win, t0, lat, lon = launch_spec
     S = np.zeros(sim.N_S)
-    sim.launch(S, win, world.doy[win], t0, lat, lon, world.zone, world.terrain)
+    from .launches import spec_seed
+    sim.launch(S, win, world.doy[win], t0, lat, lon, world.zone, world.terrain, noise, spec_seed(launch_spec))
     biases = bias_set(0.0 if hindsight else spread)
     plan = np.zeros(0, np.int64)
     k = 0
     while S[sim.S_STATUS] == sim.FLYING and k < 60:
         cyc = -1 if hindsight else sim.latest_cycle(S[sim.S_T])
-        plan, _ = search(S, plan, n_pop, n_gen, 24, *args, cyc, biases, seed * 1000 + k)
+        Sp = S
+        if noise > 0.0 and not hindsight:
+            # the planner knows what kind of air and balloon to expect, not the ones this flight will get
+            Sp = S.copy()
+            Sp[sim.S_RNG] = float((seed * 7919 + k * 104729 + 13) % 2147483647)
+            Sp[sim.S_LEAKF] = 1.0
+        plan, _ = search(Sp, plan, n_pop, n_gen, 24, *args, cyc, biases, seed * 1000 + k)
         for b in range(replan_blocks):
             a = plan[b]
             for _ in range(BLOCK):

@@ -19,6 +19,12 @@ def random_site(world, rng):
             return lat, lon
 
 
+def spec_seed(spec):
+    """A fixed number per launch, so every method meets the same uncertain balloon and air on it."""
+    wi, t0, lat, lon = spec
+    return int(wi) * 100003 + int(t0 * 1000.0) * 131 + int((lat + 90.0) * 1000.0) * 17 + int((lon + 180.0) * 1000.0)
+
+
 def launch_set(world, split, per_window, seed=0):
     """(window index, launch hour, lat, lon) rows. Race windows use the real site, launched at 20 UTC."""
     rng = np.random.default_rng(seed)

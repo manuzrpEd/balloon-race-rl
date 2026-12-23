@@ -27,6 +27,7 @@ ap.add_argument("--reserve", type=float, default=40.0)
 ap.add_argument("--rules", default="2021")
 ap.add_argument("--tag", default=None)
 ap.add_argument("--seed", type=int, default=0)
+ap.add_argument("--noise", type=float, default=0.0, help="1 = uncertain balloon and air")
 a = ap.parse_args()
 
 world = data.load_world(splits=(a.split,))
@@ -34,22 +35,22 @@ rules = RULES[a.rules]
 specs = launches.launch_set(world, a.split, a.per_window, seed=123)
 tag = a.tag or (f"{a.method}" + (f"_s{a.spread:g}" if a.method == "mpc" else "") +
                 (f"_l{a.level}" if a.method == "hold" else ""))
-out = Path("runs/eval") / f"{a.split}_{a.rules}_{tag}.json"
+out = Path("runs/eval") / f"{a.split}_{a.rules}{'n' if a.noise else ''}_{tag}.json"
 out.parent.mkdir(parents=True, exist_ok=True)
 t0 = time.time()
 if a.method == "ppo":
     net = ppo.load(a.model)
-    final = E.fly_policy(world, rules, specs, ppo.greedy(net))
+    final = E.fly_policy(world, rules, specs, ppo.greedy(net), a.noise)
 elif a.method == "hold":
     def act(obs):
         ballast = obs[:, 1] * 600.0
         return np.where(ballast < a.reserve, sim.A_LAND, a.level)
-    final = E.fly_policy(world, rules, specs, act)
+    final = E.fly_policy(world, rules, specs, act, a.noise)
 else:
     final = np.zeros((len(specs), sim.N_S))
     for i, spec in enumerate(specs):
         final[i] = planner.fly_mpc(world, rules, spec, spread=a.spread, hindsight=a.method == "hindsight",
-                                   n_pop=a.pop, seed=a.seed + i)
+                                   n_pop=a.pop, seed=a.seed + i, noise=a.noise)
         print(i, len(specs), int(final[i, sim.S_DIST]), int(final[i, sim.S_STATUS]), round(time.time() - t0), flush=True)
 rows = [dict(window=world.names[s[0]], t0=s[1], lat=s[2], lon=s[3], km=float(f[sim.S_DIST]),
              status=int(f[sim.S_STATUS]), hours=float(f[sim.S_T] - f[sim.S_T0]),

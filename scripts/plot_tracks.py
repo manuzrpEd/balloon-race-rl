@@ -56,8 +56,7 @@ rows = (n + cols - 1) // cols
 fig, axes = plt.subplots(rows, cols, figsize=(6.2 * cols, 4.6 * rows), squeeze=False)
 net = None
 if a.model:
-    net = ppo.Net()
-    net.load_state_dict(torch.load(a.model))
+    net = ppo.load(a.model)
 STATUS = {0: "still flying", 1: "landed", 2: "sea", 3: "closed airspace", 4: "crash", 5: "out of time"}
 for k, spec in enumerate(specs):
     ax = axes[k // cols][k % cols]
