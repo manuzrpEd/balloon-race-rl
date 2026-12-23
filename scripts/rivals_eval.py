@@ -14,7 +14,7 @@ from gbrace import data, env as E, geo, launches, rivals, sim
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--a", required=True)
-ap.add_argument("--b", required=True)
+ap.add_argument("--b", required=True, nargs="+", help="one or more pilots that share the other seats")
 ap.add_argument("--seats", type=int, default=4)
 ap.add_argument("--repeats", type=int, default=5)
 ap.add_argument("--split", default="valid")
@@ -23,10 +23,11 @@ a = ap.parse_args()
 
 world = data.load_world(splits=(a.split,))
 specs = launches.launch_set(world, a.split, 6, seed=123)
-A, B = rivals.load_net(a.a), rivals.load_net(a.b)
+A, Bs = rivals.load_net(a.a), [rivals.load_net(p) for p in a.b]
 finals, whos = [], []
 for r in range(a.repeats):
-    fns = [rivals.sampler(A, 100 + r)] * a.seats + [rivals.sampler(B, 200 + r)] * (rivals.SIZE - a.seats)
+    fns = [rivals.sampler(A, 100 + r)] * a.seats + [rivals.sampler(Bs[i % len(Bs)], 200 + 10 * i + r)
+                                                    for i in range(rivals.SIZE - a.seats)]
     final, who = E.fly_groups(world, geo.RULES_2021, specs, fns, rivals.SIZE, seed=r)
     finals.append(final)
     whos.append((who < a.seats).astype(int) ^ 1)        # 0 = pilot A, 1 = pilot B
