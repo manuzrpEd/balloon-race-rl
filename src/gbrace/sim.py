@@ -331,11 +331,13 @@ def _move(lat, lon, u, v, hours):
 
 
 @njit(cache=True)
-def observe(S, out, truth, fc, n_lead, zone, terrain, closed):
+def observe(S, out, truth, fc, n_lead, zone, terrain, closed, model_cyc=-1, bu=0.0, bv=0.0):
     """What the pilot knows: own state, geography around, and the latest forecast at each height."""
     lat, lon, z, t = S[S_LAT], S[S_LON], S[S_Z], S[S_T]
     win = int(S[S_WIN])
-    cyc = latest_cycle(t)
+    # model_cyc >= 0: the balloon is being imagined inside forecast run model_cyc (plus a wind offset),
+    # so that run is both the forecast it sees and the wind it feels.
+    cyc = latest_cycle(t) if model_cyc < 0 else model_cyc
     zn, ter = geo_at(zone, terrain, lat, lon)
     ta = temp(z)
     vol = S[S_MG] * RATIO * (ta + S[S_DT]) / ta / rho(z)
@@ -417,7 +419,9 @@ def observe(S, out, truth, fc, n_lead, zone, terrain, closed):
         out[k] = trouble if zz != 0 else min(trouble, 0.99); k += 1
         out[k] = land_in; k += 1                                      # hours until this height is over open land
     # the wind the balloon feels now, and how wrong the forecast is here
-    ut, vt = wind(truth, fc, n_lead, win, -1, t, z, lat, lon)
+    ut, vt = wind(truth, fc, n_lead, win, model_cyc, t, z, lat, lon)
+    ut += bu
+    vt += bv
     uf, vf = wind(truth, fc, n_lead, win, cyc, t, z, lat, lon)
     out[k] = ut / 20.0; k += 1
     out[k] = vt / 20.0; k += 1
@@ -450,6 +454,16 @@ def step_batch(S, actions, truth, fc, n_lead, zone, terrain, closed, obs, reward
 def observe_batch(S, truth, fc, n_lead, zone, terrain, closed, obs):
     for i in prange(S.shape[0]):
         observe(S[i], obs[i], truth, fc, n_lead, zone, terrain, closed)
+
+
+@njit(parallel=True, cache=True)
+def imagine_batch(S, actions, truth, fc, n_lead, zone, terrain, closed, cyc, bu, bv, obs):
+    """Step imagined balloons one decision inside forecast run cyc[i] with wind offset (bu[i], bv[i])."""
+    for i in prange(S.shape[0]):
+        if S[i, S_STATUS] != FLYING:
+            continue
+        advance(S[i], actions[i], truth, fc, n_lead, zone, terrain, closed, cyc[i], bu[i], bv[i])
+        observe(S[i], obs[i], truth, fc, n_lead, zone, terrain, closed, cyc[i], bu[i], bv[i])
 
 
 @njit(cache=True)

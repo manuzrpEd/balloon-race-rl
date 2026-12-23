@@ -38,8 +38,7 @@ out = Path("runs/eval") / f"{a.split}_{a.rules}_{tag}.json"
 out.parent.mkdir(parents=True, exist_ok=True)
 t0 = time.time()
 if a.method == "ppo":
-    net = ppo.Net()
-    net.load_state_dict(torch.load(a.model))
+    net = ppo.load(a.model)
     final = E.fly_policy(world, rules, specs, ppo.greedy(net))
 elif a.method == "hold":
     def act(obs):

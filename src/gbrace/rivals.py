@@ -25,7 +25,7 @@ SIZE = 8
 def load_net(path):
     """Load a pilot. A solo pilot is widened with zero weights on the rival inputs."""
     sd = torch.load(path)
-    net = Net(obs_dim=E.GROUP_OBS_DIM)
+    net = Net(obs_dim=E.GROUP_OBS_DIM, hidden=sd["body.0.weight"].shape[0])
     w = sd["body.0.weight"]
     if w.shape[1] == E.OBS_DIM:
         wide = torch.zeros(w.shape[0], E.GROUP_OBS_DIM)

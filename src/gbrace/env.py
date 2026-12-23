@@ -221,3 +221,62 @@ def fly_groups(world, closed, specs, act_fns, size, seed=0):
         if not (env.S[:, sim.S_STATUS] == sim.FLYING).any():
             break
     return env.S.reshape(G, size, sim.N_S).copy(), who
+
+
+# ---------------------------------------------------------------- a learned pilot that looks ahead
+def fly_lookahead(world, closed, specs, net, spread=2.0, max_steps=200, progress=None):
+    """Fly fixed launches with a learned pilot that tries every action in imagination before choosing.
+
+    At each decision, for every action and every wind offset, an imagined copy of the balloon takes that
+    action and then follows the learned pilot to the end of the flight inside the latest forecast.
+    The action with the best average imagined result is flown for real. spread: wind offsets in m/s.
+    """
+    import torch
+    from . import planner
+    n, A = len(specs), sim.N_ACT
+    bias = planner.bias_set(spread)
+    B = len(bias)
+    args = world.args(closed)
+    real = VecRace(world, "train", n, closed)
+    real.reset(specs)
+    final = np.zeros((n, sim.N_S))
+    alive = np.ones(n, np.bool_)
+
+    def greedy(o):
+        with torch.no_grad():
+            return net(torch.from_numpy(o))[0].argmax(-1).numpy()
+
+    for step in range(270):
+        idx = np.nonzero(alive)[0]
+        if idx.size == 0:
+            break
+        m = idx.size * A * B
+        S = np.repeat(real.S[idx], A * B, axis=0)
+        first = np.tile(np.repeat(np.arange(A), B), idx.size).astype(np.int64)
+        bu = np.tile(bias[:, 0], idx.size * A)
+        bv = np.tile(bias[:, 1], idx.size * A)
+        cyc = np.repeat(np.array([sim.latest_cycle(t) for t in real.S[idx, sim.S_T]], np.int64), A * B)
+        core = np.zeros((m, sim.OBS_DIM))
+        obs = np.zeros((m, OBS_DIM), np.float32)
+        act = first.copy()
+        for _ in range(max_steps):
+            fly = S[:, sim.S_STATUS] == sim.FLYING
+            if not fly.any():
+                break
+            sim.imagine_batch(S, act, *args, cyc, bu, bv, core)
+            obs[:, :sim.OBS_DIM] = core
+            obs[:, sim.OBS_DIM:] = 0.0
+            obs[np.arange(m), sim.OBS_DIM + act] = 1.0
+            act = greedy(obs).astype(np.int64)
+        res = np.where(S[:, sim.S_STATUS] == sim.LANDED, S[:, sim.S_DIST], 0.0)
+        score = res.reshape(idx.size, A, B).mean(2)
+        choice = np.full(n, sim.A_LAND, np.int64)
+        choice[idx] = score.argmax(1)
+        real.step(choice, relaunch=False)
+        newly = alive & (real.S[:, sim.S_STATUS] != sim.FLYING)
+        final[newly] = real.S[newly]
+        alive &= ~newly
+        if progress:
+            progress(step, int(alive.sum()))
+    final[alive] = real.S[alive]
+    return final

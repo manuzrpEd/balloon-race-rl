@@ -36,6 +36,14 @@ class Net(nn.Module):
         return self.pi(h), self.v(h).squeeze(-1)
 
 
+def load(path):
+    """Load a solo pilot; the network width is read from the file."""
+    sd = torch.load(path)
+    net = Net(obs_dim=sd["body.0.weight"].shape[1], hidden=sd["body.0.weight"].shape[0])
+    net.load_state_dict(sd)
+    return net
+
+
 def greedy(net):
     def act(obs):
         with torch.no_grad():
@@ -53,7 +61,7 @@ def summarise(final):
 
 
 def train(name, steps, n_env=1024, horizon=128, lr=3e-4, gamma=0.999, lam=0.95, clip=0.2, epochs=4,
-          batch=8192, ent0=0.01, ent1=0.002, seed=0, rules=geo.RULES_2021, init=None):
+          batch=8192, ent0=0.01, ent1=0.002, seed=0, rules=geo.RULES_2021, init=None, hidden=256):
     torch.manual_seed(seed)
     torch.set_num_threads(4)
     out = RUNS / name
@@ -61,7 +69,7 @@ def train(name, steps, n_env=1024, horizon=128, lr=3e-4, gamma=0.999, lam=0.95, 
     world = data.load_world(splits=("train", "valid"))
     envs = E.VecRace(world, "train", n_env, rules, seed)
     valid = launches.launch_set(world, "valid", 12, seed=123)
-    net = Net()
+    net = Net(hidden=hidden)
     if init:
         net.load_state_dict(torch.load(init))
     opt = torch.optim.Adam(net.parameters(), lr=lr, eps=1e-5)
@@ -148,5 +156,6 @@ if __name__ == "__main__":
     ap.add_argument("--steps", type=float, default=30e6)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--init", default=None)
+    ap.add_argument("--hidden", type=int, default=256)
     args = ap.parse_args()
-    train(args.name, args.steps, seed=args.seed, init=args.init)
+    train(args.name, args.steps, seed=args.seed, init=args.init, hidden=args.hidden)
