@@ -1,9 +1,19 @@
 """A batch of balloons for learning: launches, stepping on the true wind, automatic relaunch."""
 from __future__ import annotations
 
+import os
+
 import numpy as np
 
 from . import launches, sim
+
+# GBRACE_VIEW=short hides the longer forecast view from the solo pilot (the 48 h and 72 h tracks at each
+# height and the height-changing track), leaving the inputs of the earlier 148-input pilots. Exploration
+# switch: it lets us measure what the longer view is worth without changing the network size.
+_B = sim.OBS_OWN + 1 + 3 * sim.N_RAY
+_DROP = np.array([_B + 16 * a + j for a in range(sim.N_ALT) for j in range(2, 9)]
+                 + list(range(_B + 16 * sim.N_ALT, _B + 16 * sim.N_ALT + 8)), np.int64)
+SHORT_VIEW = os.environ.get("GBRACE_VIEW", "") == "short"
 
 OBS_DIM = sim.OBS_DIM + sim.N_ACT          # the simulator's observation plus the previous action
 
@@ -41,6 +51,8 @@ class VecRace:
         sim.observe_batch(self.S, *self.args, self._core)
         self.obs[:] = 0.0
         self.obs[:, :sim.OBS_DIM] = self._core
+        if SHORT_VIEW:
+            self.obs[:, _DROP] = 0.0
         return self.obs
 
     def step(self, actions, relaunch=True):
@@ -61,6 +73,8 @@ class VecRace:
             sim.observe_batch(Ssub, *self.args, tmp)
             self.obs[idx] = 0.0
             self.obs[idx, :sim.OBS_DIM] = tmp
+        if SHORT_VIEW:
+            self.obs[:, _DROP] = 0.0
         return self.obs, self.reward, self.done
 
 
