@@ -28,6 +28,7 @@ ap.add_argument("--rules", default="2021")
 ap.add_argument("--tag", default=None)
 ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--noise", type=float, default=0.0, help="1 = uncertain balloon and air")
+ap.add_argument("--replan", type=int, default=1, help="blocks of 3 h flown between two re-plans of the optimiser")
 a = ap.parse_args()
 
 world = data.load_world(splits=(a.split,))
@@ -50,7 +51,7 @@ else:
     final = np.zeros((len(specs), sim.N_S))
     for i, spec in enumerate(specs):
         final[i] = planner.fly_mpc(world, rules, spec, spread=a.spread, hindsight=a.method == "hindsight",
-                                   n_pop=a.pop, seed=a.seed + i, noise=a.noise)
+                                   n_pop=a.pop, seed=a.seed + i, noise=a.noise, replan_blocks=a.replan)
         print(i, len(specs), int(final[i, sim.S_DIST]), int(final[i, sim.S_STATUS]), round(time.time() - t0), flush=True)
 rows = [dict(window=world.names[s[0]], t0=s[1], lat=s[2], lon=s[3], km=float(f[sim.S_DIST]),
              status=int(f[sim.S_STATUS]), hours=float(f[sim.S_T] - f[sim.S_T0]),
