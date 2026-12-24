@@ -103,6 +103,8 @@ def fly_policy(world, closed, specs, act_fn, noise=0.0):
 # ---------------------------------------------------------------- races with rivals
 N_RIVAL = 10                               # extra inputs that describe the other balloons in the race
 GROUP_OBS_DIM = OBS_DIM + N_RIVAL
+# GBRACE_BLIND=1 hides the rivals from every pilot in the race (the rival inputs stay zero).
+BLIND = os.environ.get("GBRACE_BLIND", "") == "1"
 STAGGER_H = 5.0 / 60.0                     # balloons leave the field one after another, this far apart
 
 
@@ -192,6 +194,8 @@ class VecGroups:
         self._rivals()
         if SHORT_VIEW:
             self.obs[:, _DROP] = 0.0
+        if BLIND:
+            self.obs[:, OBS_DIM:] = 0.0
         return self.obs
 
     def step(self, actions, relaunch=True):
@@ -228,6 +232,8 @@ class VecGroups:
             self._rivals(over)
         if SHORT_VIEW:
             self.obs[:, _DROP] = 0.0
+        if BLIND:
+            self.obs[:, OBS_DIM:] = 0.0
         return self.obs, self.reward, self.done
 
 
