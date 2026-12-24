@@ -14,6 +14,8 @@ _B = sim.OBS_OWN + 1 + 3 * sim.N_RAY
 _DROP = np.array([_B + 16 * a + j for a in range(sim.N_ALT) for j in range(2, 9)]
                  + list(range(_B + 16 * sim.N_ALT, _B + 16 * sim.N_ALT + 8)), np.int64)
 SHORT_VIEW = os.environ.get("GBRACE_VIEW", "") == "short"
+# GBRACE_NOISE sets the uncertain balloon and air in races with rivals (0 = balloon known exactly).
+GROUP_NOISE = float(os.environ.get("GBRACE_NOISE", "0"))
 
 OBS_DIM = sim.OBS_DIM + sim.N_ACT          # the simulator's observation plus the previous action
 
@@ -143,10 +145,13 @@ class VecGroups:
             wi = int(self.rng.choice(self.wins))
             lat, lon = launches.random_site(self.world, self.rng)
             spec = (wi, float(self.rng.uniform(*launches.T0_RANGE)), lat, lon)
+            seed0 = int(self.rng.integers(1 << 30))
+        else:
+            seed0 = launches.spec_seed(spec)         # every balloon of a fixed race meets fixed draws
         wi, t0, lat, lon = spec
         for j in range(self.size):
             sim.launch(self.S[g * self.size + j], wi, self.world.doy[wi], t0 + j * STAGGER_H, lat, lon,
-                       self.world.zone, self.world.terrain)
+                       self.world.zone, self.world.terrain, GROUP_NOISE, seed0 + 7919 * (j + 1))
 
     def _rivals(self, rows=None):
         """Fill the rival inputs for every balloon (or for the given groups)."""
@@ -185,6 +190,8 @@ class VecGroups:
         self.obs[:] = 0.0
         self.obs[:, :sim.OBS_DIM] = self._core
         self._rivals()
+        if SHORT_VIEW:
+            self.obs[:, _DROP] = 0.0
         return self.obs
 
     def step(self, actions, relaunch=True):
@@ -219,6 +226,8 @@ class VecGroups:
             self.obs[idx, :OBS_DIM] = 0.0
             self.obs[idx, :sim.OBS_DIM] = tmp
             self._rivals(over)
+        if SHORT_VIEW:
+            self.obs[:, _DROP] = 0.0
         return self.obs, self.reward, self.done
 
 
