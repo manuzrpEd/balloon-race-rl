@@ -70,3 +70,19 @@ def test_win_reward_pays_one_balloon_per_race():
         assert (r[~d] == 0).all()
     with_winner = sum(1 for res, _, _ in env.finished if res.max() > 0)
     assert len(env.finished) > 0 and paid == with_winner
+
+
+def test_planner_scores_match_a_reflight_under_uncertainty():
+    """The optimiser must imagine with the simulator as it is now, not a stale compiled copy."""
+    import numpy as np
+    from gbrace import data, geo, launches, planner, sim
+    world = data.load_world(splits=("valid",))
+    spec = launches.launch_set(world, "valid", 1, seed=123)[0]
+    args = world.args(geo.RULES_2021)
+    win, t0, lat, lon = spec
+    S = np.zeros(sim.N_S)
+    sim.launch(S, win, world.doy[win], t0, lat, lon, world.zone, world.terrain, 1.0, launches.spec_seed(spec))
+    b = planner.bias_set(0.0)
+    plan, score = planner.search(S, np.zeros(0, np.int64), 64, 1, 8, *args, -1, b, 0)
+    again = sim.result_km(sim.fly_plan(S, plan, planner.BLOCK, *args, -1, 0.0, 0.0))
+    assert abs(score - again) < 1e-6

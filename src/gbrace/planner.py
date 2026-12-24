@@ -16,7 +16,7 @@ BLOCK = 6                      # decisions per plan block (3 hours)
 N_BLOCK = 33                   # blocks in a plan (99 hours)
 
 
-@njit(cache=True)
+@njit
 def _random_plan(plan):
     n = plan.size
     a = np.random.randint(0, sim.N_ALT + 1)
@@ -27,7 +27,7 @@ def _random_plan(plan):
     plan[np.random.randint(1, n)] = sim.A_LAND
 
 
-@njit(cache=True)
+@njit
 def _mutate(plan):
     n = plan.size
     land = n - 1
@@ -52,7 +52,7 @@ def _mutate(plan):
         plan[np.random.randint(0, max(1, land))] = np.random.randint(0, sim.N_ALT + 1)
 
 
-@njit(cache=True)
+@njit
 def _repair(S0, plan, truth, fc, n_lead, zone, terrain, closed, cyc):
     """Move the landing to the best open-land point along the plan's own track."""
     n = plan.size
@@ -68,7 +68,7 @@ def _repair(S0, plan, truth, fc, n_lead, zone, terrain, closed, cyc):
     plan[b] = sim.A_LAND
 
 
-@njit(cache=True)
+@njit
 def _score(S0, plan, truth, fc, n_lead, zone, terrain, closed, cyc, biases):
     tot = 0.0
     for k in range(biases.shape[0]):
@@ -78,7 +78,7 @@ def _score(S0, plan, truth, fc, n_lead, zone, terrain, closed, cyc, biases):
     return tot / biases.shape[0]
 
 
-@njit(parallel=True, cache=True)
+@njit(parallel=True)
 def search(S0, warm, n_pop, n_gen, n_elite, truth, fc, n_lead, zone, terrain, closed, cyc, biases, seed):
     """Best plan found from state S0. warm: a plan to include (or empty)."""
     plans = np.zeros((n_pop, N_BLOCK), np.int64)
