@@ -38,18 +38,29 @@ race date.
 
 ## The route optimiser
 
-The optimiser is the classical method, and the benchmark the learned pilot is measured against.
+The optimiser is the classical method, and the benchmark the learned pilot is measured against. In the
+usual terms it is **model-predictive control with an evolutionary random search**, scored on a small set of
+forecast scenarios. It is not a grid search: a plan has 33 blocks with 11 possible actions each, about
+10^34 plans, far too many to try one by one.
 
-1. It writes a plan: one action for each 3-hour block of the next 99 hours.
-2. It flies each candidate plan through the full balloon physics on the latest forecast, and scores it by the
-   race result. It tries 384 plans, keeps the best, changes them a little, and repeats three times.
-3. Each plan's landing is moved to the best point over open land along its own track.
-4. It flies the first 3 hours of the best plan, then plans again with the new forecast and the balloon's
-   real state.
+1. **Plan.** A plan is one action for each 3-hour block of the next 99 hours, with one block where it lands.
+2. **Random start.** It draws 383 random plans and adds the plan kept from the previous round.
+3. **Score.** Each plan is flown through the full balloon physics on the latest forecast and scored by the
+   race result.
+4. **Evolve.** It keeps the best 24 plans, makes 360 new ones by small random changes to them (another
+   height for a few blocks, an earlier or later landing), and scores those. This is repeated three times.
+5. **Repair.** Along the way a plan's landing is moved to the best point over open land on its own track.
+6. **Fly and re-plan.** It flies the first 3 hours of the best plan, then starts again with the new forecast
+   and the balloon's real state.
 
-Because the forecast is wrong, the optimiser hedges: each plan is scored on five versions of the forecast
-(as issued, and pushed 2 m/s to the north, south, east and west) and must do well on average. The size of
-the push was chosen on the 2025 weather.
+Because the search is random, it finds a good plan, not a proven best one.
+
+**The hedge.** The forecast is wrong, so each plan is scored on five versions of it: as issued, and with the
+wind pushed 2 m/s to the north, south, east and west. The plan's score is the average of the five results.
+This does not average the errors away. It favours plans that still end well when the wind is somewhat
+different from the forecast, for example plans that do not pass close to a coast. The five versions are a
+small fixed set, and the size of the push (0, 1, 2 or 3 m/s) was chosen by trying each on the 2025 weather.
+That choice is the only grid search in the method.
 
 **Hindsight** is the same search run on the true wind. No real pilot can have it. It marks the ceiling.
 
