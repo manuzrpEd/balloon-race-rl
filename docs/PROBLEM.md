@@ -67,6 +67,8 @@ The project stops if K2 and K3 both fail.
 - A method is chosen on the 2025 windows only. The 2026 and race windows are scored once.
 - The only real-flight benchmark is the published winner's distance and duration per year. Live tracker
   data is off limits (it would be scraping).
+- The reported results come from one run with a budget and tests fixed in advance, listed in
+  [METHODS.md](METHODS.md) under "The final run".
 
 ## Our constraints
 

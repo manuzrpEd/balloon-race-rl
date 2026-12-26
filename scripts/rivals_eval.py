@@ -47,4 +47,6 @@ print(f"A wins {won.mean():.3f}  [{lo:.3f}, {hi:.3f}]")
 for name, s in (("A", sa), ("B", sb)):
     print(name, {k: round(v, 3) for k, v in s.items() if k not in ("win_rate", "fair_share")})
 if a.out:
-    json.dump(dict(a=sa, b=sb, a_wins=float(won.mean()), lo=float(lo), hi=float(hi), seats=a.seats), open(a.out, "w"))
+    json.dump(dict(a=sa, b=sb, a_wins=float(won.mean()), lo=float(lo), hi=float(hi), seats=a.seats,
+                   won=won.astype(int).tolist(), window=win_of.tolist(),
+                   a_result=res[who == 0].reshape(len(res), -1).mean(1).tolist()), open(a.out, "w"))
