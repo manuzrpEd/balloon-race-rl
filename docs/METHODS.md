@@ -40,8 +40,7 @@ race date.
 
 The optimiser is the classical method, and the benchmark the learned pilot is measured against. In the
 usual terms it is **model-predictive control with an evolutionary random search**, scored on a small set of
-forecast scenarios. It is not a grid search: a plan has 33 blocks with 11 possible actions each, about
-10^34 plans, far too many to try one by one.
+forecast scenarios.
 
 1. **Plan.** A plan is one action for each 3-hour block of the next 99 hours, with one block where it lands.
 2. **Random start.** It draws 383 random plans and adds the plan kept from the previous round.
@@ -57,10 +56,9 @@ Because the search is random, it finds a good plan, not a proven best one.
 
 **The hedge.** The forecast is wrong, so each plan is scored on five versions of it: as issued, and with the
 wind pushed 2 m/s to the north, south, east and west. The plan's score is the average of the five results.
-This does not average the errors away. It favours plans that still end well when the wind is somewhat
-different from the forecast, for example plans that do not pass close to a coast. The five versions are a
-small fixed set, and the size of the push (0, 1, 2 or 3 m/s) was chosen by trying each on the 2025 weather.
-That choice is the only grid search in the method.
+It favours plans that still end well when the wind is somewhat different from the forecast, for example
+plans that do not pass close to a coast. The size of the push (0, 1, 2 or 3 m/s) was chosen by trying each
+on the 2025 weather.
 
 **Hindsight** is the same search run on the true wind. No real pilot can have it. It marks the ceiling.
 
