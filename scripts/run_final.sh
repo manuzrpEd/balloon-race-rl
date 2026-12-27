@@ -23,9 +23,14 @@ step() {  # marker name, then the command
   echo "$(date '+%m-%d %H:%M') end   $m" >> runs/final/progress.log
 }
 
+fresh() {  # marker name, run folder: a training run that did not finish starts again from an empty folder
+  [ -f $D/$1 ] || rm -rf $2
+}
+
 solo() {  # uncertainty level: three pilots, each scored on every split
   n=$1
   for s in 0 1 2; do
+    fresh train_x${n}_s$s runs/f${n}_s$s
     step train_x${n}_s$s $PY -m gbrace.ppo --name f${n}_s$s --steps $STEPS --noise $n --seed $s
     for sp in $SPLITS; do
       step ppo_${sp}_x${n}_s$s $PY scripts/evaluate.py --split $sp --method ppo --model runs/f${n}_s$s/best.pt --noise $n --tag f_ppo_x${n}_s$s
@@ -62,6 +67,7 @@ for see in see blind; do
   if [ $see = blind ]; then export GBRACE_BLIND=1; else unset GBRACE_BLIND; fi
   for r in win dist; do
     for s in 0 1 2; do
+      fresh rtrain_${see}_${r}_s$s runs/fr_${see}_${r}_s$s
       step rtrain_${see}_${r}_s$s $PY -m gbrace.rivals --name fr_${see}_${r}_s$s --reward $r --init runs/f1_s2/best.pt --steps $RSTEPS --field $F --learners 2 --seed $s
       race_score ${see}_${r}_s$s runs/fr_${see}_${r}_s$s/last.pt
     done
