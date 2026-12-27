@@ -120,7 +120,7 @@ A race has eight balloons from the same site at the same hour. All eight pilots 
 - **The field: six seats.** Two solo pilots, trained alone as above and then frozen. They fly for distance
   and ignore the others.
 - **The learner: two seats.** A copy of a third solo pilot, trained for 60 million more decisions inside
-  races on training weather. It also sees eight numbers about its rivals, among them the best distance already landed, the best still
+  races on training weather. It also sees ten numbers about its rivals, among them the best distance already landed, the best still
   in the air, its own gap to the leader and its rank.
 - **Rewarded for distance:** the learner earns its own kilometres, as before.
   **Rewarded for winning:** it earns 1 if it lands furthest of the eight and 0 otherwise.
