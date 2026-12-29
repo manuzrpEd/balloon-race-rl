@@ -107,7 +107,6 @@ h2 { font-size: 13px; font-weight: 500; color: var(--text2); margin: 14px 0 4px;
     <canvas id="alt" style="height:190px"></canvas>
   </div>
 </div>
-<p class="foot" id="foot"></p>
 </main>
 <script>
 const DATA = /*DATA*/;
@@ -195,8 +194,6 @@ function note() {
   }
   $("note").innerHTML = h;
   $("racelink").innerHTML = L.edition ? `The real race: <a href="${L.official}" target="_blank" rel="noopener">${L.edition} edition, official page</a> · <a href="https://en.wikipedia.org/wiki/Gordon_Bennett_Cup_(ballooning)" target="_blank" rel="noopener">all results</a>` : "";
-  $("foot").textContent = (L.split === "race" ? "This launch is a real race date and site. " : "This launch is a random site on 2026 weather that no pilot trained on. ") +
-    "Each replay is one flight, shown to illustrate behaviour; the results rest on hundreds of flights and are in the project's methods page. The balloon physics is assumed from first principles and is not fitted to real balloons.";
 }
 
 function frame() {             // fit the map to every flight of this launch in this view, so switching options keeps the map still
