@@ -26,15 +26,15 @@ body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.45 s
 main { max-width: 1280px; margin: 0 auto; padding: 20px 20px 32px; }
 h1 { font-size: 22px; margin: 0 0 4px; font-weight: 650; }
 .lede { color: var(--text2); margin: 0 0 16px; }
-.controls { display: flex; flex-wrap: wrap; gap: 24px 22px; align-items: flex-end; margin-bottom: 14px; }
-.ctl { display: flex; flex-direction: column; gap: 5px; }
+.controls { display: flex; flex-wrap: wrap; gap: 24px 16px; align-items: flex-end; margin-bottom: 14px; }
+.ctl { display: flex; flex-direction: column; gap: 5px; flex: 1 1 auto; min-width: 0; }
 .ctl > span { font-size: 12px; color: var(--text2); }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--btn); }
-.seg button { border: 0; background: transparent; color: var(--text); font: inherit; font-size: 14px; padding: 6px 12px; cursor: pointer; }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--btn); }
+.seg button { border: 0; background: transparent; color: var(--text); font: inherit; font-size: 14px; padding: 6px 10px; cursor: pointer; flex: 1 1 auto; white-space: nowrap; }
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button[aria-pressed="true"] { background: var(--btn-on); color: var(--btn-on-text); }
 .seg button:disabled { color: var(--text2); opacity: .45; cursor: default; }
-select { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--btn); color: var(--text); }
+select { width: 100%; min-width: 190px; font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--btn); color: var(--text); }
 input[type=range] { accent-color: var(--btn-on); }
 .grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr); gap: 16px; }
 @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
@@ -75,7 +75,7 @@ h2 { font-size: 13px; font-weight: 500; color: var(--text2); margin: 14px 0 4px;
     <div class="seg" id="view"><button data-v="solo">Flying alone</button><button data-v="race">Race of eight</button></div></div>
   <div class="ctl" style="position:relative"><span>Launch</span><select id="launch"></select><div id="racelink"></div></div>
   <div class="ctl solo"><span>How unpredictable the balloon is: level <b id="lvl">1</b></span>
-    <input type="range" id="level" min="0" max="4" step="1" value="1" style="width:190px"></div>
+    <input type="range" id="level" min="0" max="4" step="1" value="1" style="width:100%;min-width:170px;height:33px;margin:0"></div>
   <div class="ctl solo"><span>Airspace (optimiser, level 1)</span>
     <div class="seg" id="rules"><button data-v="2021">2021 rule</button><button data-v="open_east">East open</button><button data-v="open">All open</button></div></div>
   <div class="ctl solo"><span>Hindsight (level 1)</span>
