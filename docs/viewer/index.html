@@ -170,7 +170,7 @@ function tracks() {            // which balloons are on screen: {tr, label, colo
       out.push({ tr: s["opt_x1_" + state.rules], label: state.rules === "open" ? "Optimiser, all open" : "Optimiser, east open", color: "--alt", width: 2.5 });
     } else {
       out.push({ tr: s["opt_x" + n], label: "Optimiser", color: "--opt", width: 2.5 });
-      for (let k = 0; k < 3; k++) out.push({ tr: s["pilot" + k + "_x" + n], label: "Learned pilot " + (k + 1), color: "--pilot", width: k ? 1.5 : 2.5, thin: k > 0 });
+      for (let k = 0; k < 3; k++) out.push({ tr: s["pilot" + k + "_x" + n], label: "Learned pilot " + (k + 1), color: "--pilot", width: 2 });
     }
     if (state.hind === "1" && (n === 1 || state.rules !== "2021")) out.push({ tr: s["hind_x1"], label: "Hindsight", color: "--neutral", width: 2, dash: true });
   } else {
