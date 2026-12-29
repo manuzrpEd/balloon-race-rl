@@ -239,7 +239,6 @@ function sync() {
   $("t").max = Math.ceil((b - a) * 4) / 4; if (state.T > +$("t").max) state.T = +$("t").max;
   $("t").value = state.T;
   $("openedkey").style.display = state.view === "solo" && state.rules !== "2021" ? "" : "none";
-  $("rankh").textContent = state.view === "race" ? "#" : "";
   note(); draw(); draw();
 }
 function fmtClock(h) { const d = Math.floor(h / 24); return (d ? d + " d " : "") + Math.floor(h % 24) + " h " + String(Math.round(h % 1 * 60)).padStart(2, "0") + " min after launch"; }
@@ -283,10 +282,10 @@ function draw() {
   // live ranking: distance now while flying, the result once landed, zero once void
   const rowsNow = shown.map(o => { const tr = o.tr, p = o._p, now = km(L.lat, L.lon, o._lat, o._lon);
     return { o, tr, p, now, score: p.done ? tr.km : now, out: p.done && !tr.km }; });
-  const ranked = state.view === "race" ? rowsNow.slice().sort((a, b) => (a.out - b.out) || (b.score - a.score)) : rowsNow;
+  const ranked = rowsNow.slice().sort((a, b) => (a.out - b.out) || (b.score - a.score));
   $("rows").innerHTML = ranked.map((r, i) => {
     const { o, tr, p, now } = r, cls = "sw" + (o.dash ? " dash" : "") + (o.thin ? " thin" : "");
-    return `<tr class="${o.me ? "me" : ""}"><td class="num">${state.view !== "race" ? "" : r.out ? "–" : i + 1}</td><td><i class="${cls}" style="border-color:${css(o.color)}"></i>${o.label}</td><td class="num">${Math.round(now).toLocaleString("en")}</td><td class="num">${Math.round(val(tr.s, p))}</td><td>${p.done ? END[tr.end] + (tr.km ? "" : ", void") : "flying"}</td></tr>`;
+    return `<tr class="${o.me ? "me" : ""}"><td class="num">${r.out ? "–" : i + 1}</td><td><i class="${cls}" style="border-color:${css(o.color)}"></i>${o.label}</td><td class="num">${Math.round(now).toLocaleString("en")}</td><td class="num">${Math.round(val(tr.s, p))}</td><td>${p.done ? END[tr.end] + (tr.km ? "" : ", void") : "flying"}</td></tr>`;
   }).join("");
   drawAlt(T, t0);
 }
@@ -296,11 +295,11 @@ function drawAlt(T, t0) {
   const cv = $("alt"), W = cv.clientWidth, H = cv.clientHeight;
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-  const l = 40, r = 8, top = 8, bot = 22, span = +$("t").max || 1, zmax = 6000;
+  const l = 40, r = 8, top = 8, bot = 22, span = +$("t").max || 1, zmax = Math.max(6000, 2000 * Math.ceil(Math.max(...shown.map(o => Math.max(...o.tr.z))) * 10 / 2000));
   const X = h => l + h / span * (W - l - r), Y = z => top + (1 - z / zmax) * (H - top - bot);
   g.font = "11px system-ui"; g.fillStyle = css("--text2"); g.strokeStyle = css("--grid"); g.lineWidth = 1;
   g.textAlign = "right"; g.textBaseline = "middle";
-  [0, 2000, 4000, 6000].forEach(z => { g.beginPath(); g.moveTo(l, Y(z)); g.lineTo(W - r, Y(z)); g.stroke(); g.fillText(z.toLocaleString("en"), l - 6, Y(z)); });
+  for (let z = 0; z <= zmax; z += 2000) { g.beginPath(); g.moveTo(l, Y(z)); g.lineTo(W - r, Y(z)); g.stroke(); g.fillText(z.toLocaleString("en"), l - 6, Y(z)); }
   g.textAlign = "center"; g.textBaseline = "top";
   for (let h = 0; h <= span; h += span > 60 ? 24 : 12) g.fillText(h + " h", X(h), H - bot + 6);
   shown.slice().reverse().forEach(o => {
