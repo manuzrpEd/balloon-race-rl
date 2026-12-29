@@ -9,7 +9,7 @@
   color-scheme: light;
   --page: #f7f7f5; --surface: #ffffff; --line: #e3e3df; --text: #191919; --text2: #666666;
   --sea: #d9e6f1; --land: #f1f0ec; --closed: #e8c8c2; --opened: #f3e2de; --grid: #e6e6e6;
-  --opt: #257de0; --pilot: #f47230; --alt: #00b894; --neutral: #8a8a86; --ring: #ffffff;
+  --opt: #191919; --p0: #257de0; --p1: #f47230; --p2: #00b894; --pilot: #f47230; --alt: #6a4ce2; --neutral: #8a8a86; --ring: #ffffff;
   --btn: #ffffff; --btn-on: #191919; --btn-on-text: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
@@ -17,7 +17,7 @@
     color-scheme: dark;
     --page: #121212; --surface: #191919; --line: #333330; --text: #efefef; --text2: #9c9c9c;
     --sea: #17232e; --land: #2c2c2a; --closed: #55322e; --opened: #3b2f2d; --grid: #2e2e2e;
-    --opt: #338ced; --pilot: #e76624; --alt: #00a888; --neutral: #8f8f8b; --ring: #191919;
+    --opt: #efefef; --p0: #338ced; --p1: #e76624; --p2: #00a888; --pilot: #e76624; --alt: #9887ef; --neutral: #8f8f8b; --ring: #191919;
     --btn: #232323; --btn-on: #efefef; --btn-on-text: #191919;
   }
 }
@@ -96,7 +96,7 @@ h2 { font-size: 12px; font-weight: 500; color: var(--text2); margin: 8px 0 2px; 
     <div class="legend">
       <span><i class="chip" style="background:var(--land)"></i>Open land</span>
       <span><i class="chip" style="background:var(--closed)"></i>Closed airspace</span>
-      <span id="openedkey"><i class="chip" style="background:var(--opened)"></i>Closed under the 2021 rule, open for the green balloon</span>
+      <span id="openedkey"><i class="chip" style="background:var(--opened)"></i>Closed under the 2021 rule, open for the purple balloon</span>
       <span><i class="chip" style="background:var(--sea)"></i>Sea (no valid landing)</span>
       <span>★ launch &nbsp; ● landed &nbsp; ✕ void flight</span>
     </div>
@@ -168,7 +168,7 @@ function tracks() {            // which balloons are on screen: {tr, label, colo
       out.push({ tr: s["opt_x1_" + state.rules], label: state.rules === "open" ? "Optimiser, all open" : "Optimiser, east open", color: "--alt", width: 2.5 });
     } else {
       out.push({ tr: s["opt_x" + n], label: "Optimiser", color: "--opt", width: 2.5 });
-      for (let k = 0; k < 3; k++) out.push({ tr: s["pilot" + k + "_x" + n], label: "Learned pilot " + (k + 1), color: "--pilot", width: 2 });
+      for (let k = 0; k < 3; k++) out.push({ tr: s["pilot" + k + "_x" + n], label: "Learned pilot " + (k + 1), color: "--p" + k, width: 2 });
     }
   } else {
     const seats = L.race[raceKey()];
@@ -190,7 +190,7 @@ function note() {
   const L = DATA.launches[state.launch];
   let h;
   if (state.view === "solo") {
-    if (state.rules !== "2021") h = "<b>What closed airspace costs.</b> The same optimiser, the same wind and the same balloon. In blue it must stay out of the closed countries; in green " + (state.rules === "open" ? "every airspace is open." : "Russia, Belarus and Ukraine are open.");
+    if (state.rules !== "2021") h = "<b>What closed airspace costs.</b> The same optimiser, the same wind and the same balloon, flown twice. The dark flight must stay out of the closed countries. For the purple flight " + (state.rules === "open" ? "every airspace is open." : "Russia, Belarus and Ukraine are open.");
     else h = "<b>Optimiser against learned pilot.</b> Both meet the same wind and the same balloon. The optimiser searches hundreds of flight plans on the latest forecast and re-plans every three hours. The learned pilot decides from its instruments and the next 24 hours of forecast. " +
       (state.level === 0 ? "At level 0 the balloon behaves exactly as planned." : "At level " + state.level + " the gas leak, the sun's heating and rising or sinking air are unknown to both" + (state.level > 1 ? ", at " + state.level + " times the size we assume." : ", at the size we assume."));
   } else {
