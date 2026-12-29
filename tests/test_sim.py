@@ -86,3 +86,26 @@ def test_planner_scores_match_a_reflight_under_uncertainty():
     plan, score = planner.search(S, np.zeros(0, np.int64), 64, 1, 8, *args, -1, b, 0)
     again = sim.result_km(sim.fly_plan(S, plan, planner.BLOCK, *args, -1, 0.0, 0.0))
     assert abs(score - again) < 1e-6
+
+
+def test_shifted_rival_inputs_match_the_plain_ones_at_zero_shift():
+    import numpy as np
+    from gbrace import data, env as E, geo, sim
+    world = data.load_world(splits=("valid",), limit=1)
+    envs = [E.VecGroups(world, "valid", 4, 8, geo.RULES_2021, "dist", seed=3) for _ in range(3)]
+    envs[1].shift = np.zeros(envs[1].n)
+    envs[2].shift = np.full(envs[2].n, 300.0)
+    for e in envs:
+        e.reset()
+    rng = np.random.default_rng(0)
+    seen_behind = False
+    for _ in range(60):
+        a = rng.integers(0, sim.N_ACT - 1, envs[0].n)
+        o = [e.step(a, relaunch=False)[0] for e in envs]
+        r0, r1, r2 = (x[:, E.OBS_DIM:] for x in o)
+        cols = [0, 1, 2, 3, 4, 5, 6, 7]                    # the direction to the leader may differ on exact ties
+        assert np.allclose(r0[:, cols], r1[:, cols])
+        assert (r2[:, 4] <= r0[:, 4] + 1e-6).all()         # rivals moved ahead: my margin can only shrink
+        assert np.allclose(r0[:, [0, 1, 5, 6]], r2[:, [0, 1, 5, 6]])
+        seen_behind |= bool((r2[:, 4] < r0[:, 4] - 0.1).any())
+    assert seen_behind

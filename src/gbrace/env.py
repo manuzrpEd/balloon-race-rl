@@ -141,6 +141,7 @@ class VecGroups:
         self.done = np.zeros(self.n, np.bool_)
         self.active = np.ones(self.n, np.bool_)     # flying at the start of the last step
         self.finished = []                          # per ended race: (results, statuses, hours), each (size,)
+        self.shift = None                           # (n,) km added to the rivals' distances as each balloon sees them
 
     def _launch(self, g, spec=None):
         if spec is None:
@@ -178,6 +179,19 @@ class VecGroups:
         f[:, :, 5] = (flying.sum(1, keepdims=True) - flying) / (N - 1)
         f[:, :, 6] = (void.sum(1, keepdims=True) - void) / (N - 1)
         f[:, :, 7] = ((standing[:, None, :] > standing[:, :, None]).sum(2)) / (N - 1)
+        if self.shift is not None:
+            # A test input: each balloon sees its rivals' distances moved by its own shift (km). Rivals that
+            # ended void stay at zero. Only the inputs that describe the rivals' distances change.
+            sh = self.shift.reshape(self.n_group, N)[gi][:, :, None]
+            other = ~np.eye(N, dtype=np.bool_)[None, :, :]
+            b_o = np.where(landed[:, None, :] & other, np.maximum(banked[:, None, :] + sh, 0.0), 0.0)
+            a_o = np.where(flying[:, None, :] & other, np.maximum(aloft[:, None, :] + sh, 0.0), 0.0)
+            s_o = b_o + a_o
+            best, who = s_o.max(2), s_o.argmax(2)
+            f[:, :, 2] = b_o.max(2) / 2000.0
+            f[:, :, 3] = a_o.max(2) / 2000.0
+            f[:, :, 4] = (standing - best) / 1000.0
+            f[:, :, 7] = (s_o > standing[:, :, None]).sum(2) / (N - 1)
         lead_lat = np.take_along_axis(lat, who, axis=1)
         lead_lon = np.take_along_axis(lon, who, axis=1)
         f[:, :, 8] = (lead_lon - lon) * np.cos(np.radians(lat)) * 111.2 / 1500.0
@@ -237,13 +251,19 @@ class VecGroups:
         return self.obs, self.reward, self.done
 
 
-def fly_groups(world, closed, specs, act_fns, size, seed=0):
+def fly_groups(world, closed, specs, act_fns, size, seed=0, shift=None, trace=None):
     """Fly one race of `size` balloons per launch. act_fns: one policy per seat type; seat j of race g is
     flown by policy (j + g) % len(act_fns), so every policy sits in every launch slot equally often.
-    Returns final states (races, size, N_S) and the policy number of each seat (races, size)."""
+    Returns final states (races, size, N_S) and the policy number of each seat (races, size).
+    shift: (races, size) km added to the rivals' distances as each balloon sees them (a test input).
+    trace: a list that receives a copy of every balloon's state after each decision."""
     G = len(specs)
     env = VecGroups(world, "train", G, size, closed, "dist", seed)
+    if shift is not None:
+        env.shift = np.ascontiguousarray(shift, dtype=np.float64).ravel()
     obs = env.reset(specs)
+    if trace is not None:
+        trace.append(env.S.reshape(G, size, sim.N_S).copy())
     who = (np.arange(size)[None, :] + np.arange(G)[:, None]) % len(act_fns)
     flat = who.ravel()
     for _ in range(270):
@@ -252,6 +272,8 @@ def fly_groups(world, closed, specs, act_fns, size, seed=0):
             m = flat == k
             a[m] = fn(obs[m])
         obs, _, _ = env.step(a, relaunch=False)
+        if trace is not None:
+            trace.append(env.S.reshape(G, size, sim.N_S).copy())
         if not (env.S[:, sim.S_STATUS] == sim.FLYING).any():
             break
     return env.S.reshape(G, size, sim.N_S).copy(), who
