@@ -103,7 +103,7 @@ h2 { font-size: 13px; font-weight: 500; color: var(--text2); margin: 14px 0 4px;
   </div>
   <div class="card">
     <p class="note" id="note"></p>
-    <table><thead><tr><th class="num" id="rankh">#</th><th>Balloon</th><th class="num">Now, km</th><th class="num">Sand, kg</th><th>End</th><th class="num">Result, km</th></tr></thead><tbody id="rows"></tbody></table>
+    <table><thead><tr><th class="num" id="rankh">#</th><th>Balloon</th><th class="num">Now, km</th><th class="num">Sand, kg</th><th>End</th></tr></thead><tbody id="rows"></tbody></table>
     <h2>Height above sea level, m, against hours since launch</h2>
     <canvas id="alt" style="height:190px"></canvas>
   </div>
@@ -271,7 +271,7 @@ function draw() {
   const ranked = state.view === "race" ? rowsNow.slice().sort((a, b) => (a.out - b.out) || (b.score - a.score)) : rowsNow;
   $("rows").innerHTML = ranked.map((r, i) => {
     const { o, tr, p, now } = r, cls = "sw" + (o.dash ? " dash" : "") + (o.thin ? " thin" : "");
-    return `<tr class="${o.me ? "me" : ""}"><td class="num">${state.view !== "race" ? "" : r.out ? "–" : i + 1}</td><td><i class="${cls}" style="border-color:${css(o.color)}"></i>${o.label}</td><td class="num">${Math.round(now).toLocaleString("en")}</td><td class="num">${Math.round(val(tr.s, p))}</td><td>${p.done ? END[tr.end] : "flying"}</td><td class="num">${p.done ? (tr.km ? tr.km.toLocaleString("en") : "void") : ""}</td></tr>`;
+    return `<tr class="${o.me ? "me" : ""}"><td class="num">${state.view !== "race" ? "" : r.out ? "–" : i + 1}</td><td><i class="${cls}" style="border-color:${css(o.color)}"></i>${o.label}</td><td class="num">${Math.round(now).toLocaleString("en")}</td><td class="num">${Math.round(val(tr.s, p))}</td><td>${p.done ? END[tr.end] + (tr.km ? "" : ", void") : "flying"}</td></tr>`;
   }).join("");
   drawAlt(T, t0);
 }
