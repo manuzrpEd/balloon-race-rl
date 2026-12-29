@@ -3,7 +3,7 @@
 One balloon is a row of numbers (see the S_* indices). Everything here is plain arrays so that
 thousands of balloons can be stepped in parallel loops.
 
-Vertical model (first principles; see docs/DECISIONS.md for the assumptions):
+Vertical model (first principles; see docs/METHODS.md for the assumptions):
   - Standard atmosphere. Hydrogen at ambient pressure, at ambient temperature plus a superheat dT.
   - Net lift = gas mass * (ratio * Tgas / Tair - 1) - (fixed mass + ballast).
   - The envelope holds at most V_MAX; gas beyond that is vented at once (the balloon's ceiling).
@@ -44,7 +44,7 @@ DB_MAX = 25.0              # kg of sand per physics step
 DV_MAX = 40.0              # kg of lift valved per physics step
 R_EARTH = 6371.0           # km
 # What a crew cannot calculate in advance (only active when a flight is launched with noise > 0).
-# All sizes are assumptions, fixed before any comparison was run. See docs/DECISIONS.md.
+# All sizes are assumptions, fixed before any comparison was run. See docs/METHODS.md.
 LEAK_SD = 0.5              # spread of the log of the per-flight leak rate (about 0.3 to 0.8 % per hour)
 SUN_SD = 0.275             # spread of the solar heating factor around 1 (cloud cover)
 SUN_MIN, SUN_MAX = 0.55, 1.375   # overcast and clear sky, as factors on the nominal 16 K

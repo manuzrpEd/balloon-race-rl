@@ -137,6 +137,15 @@ learners and a control pull them apart:
 
 The control is the third solo pilot with no race training at all.
 
+**Does standing change behaviour?** Comparing learners shows what the reward and the sight of rivals are
+worth. It does not show whether a pilot flies differently because it is behind. For that we change one thing
+inside a race: what the pilot is shown about its rivals. Every rival's distance, flown so far or already
+landed, is moved by a fixed number of kilometres as that pilot sees it. Shown 300 km further, the pilot
+believes it is behind; shown 300 km nearer, it believes it is ahead. The weather, the balloon, the rivals and
+the pilot's own random draws are the same in both versions, so any difference in its flight is caused by what
+it believes about its standing. The pilots rewarded for distance, shown the same, are the control: they see
+the same numbers and have no reason to care.
+
 ## How methods are compared
 
 - All methods fly the same launches with the same draws. We take the difference launch by launch.
@@ -170,7 +179,11 @@ The tests, also fixed in advance, all on the 2026 launches:
    the learned pilot is hurt less by an unpredictable balloon.
 3. **Rivals (kill test K3).** Win share of the learner rewarded for winning, minus the control's. Then the
    same with rivals hidden, and the difference between the two.
-4. **Airspace.** Distance with the east open, and with everything open, minus the 2021 rule.
+4. **Standing.** For the pilots rewarded for winning that see their rivals: share of void flights when the
+   rivals are shown 300 km further, minus when they are shown 300 km nearer. Passed if the interval is above
+   zero. This test was added after the final run and fixed before any of its flights was flown; it trains
+   nothing and uses the final run's pilots as they are (`sh scripts/run_standing.sh`).
+5. **Airspace.** Distance with the east open, and with everything open, minus the 2021 rule.
 
 The five race dates give one flight each, so they are shown as a table without intervals.
 
@@ -211,6 +224,23 @@ windows resampled.
    Seeing the rivals adds 4.9 points [+0.4, +9.6] under that reward; on the 2025 races it added 0.5
    [−2.0, +2.9], so the part played by the sight of rivals is weakly supported.
 
+**Standing, 660 races: the same races, with the rivals shown nearer or further than they are.**
+
+| Rivals shown | Pilot believes it is | Rewarded for winning: void, hours aloft, mean km | Rewarded for distance: void, hours aloft, mean km |
+|---|---|---|---|
+| 600 km nearer | well ahead | 17 %, 41.5 h, 985 km | 8 %, 44.5 h, 1,102 km |
+| 300 km nearer | ahead | 21 %, 43.1 h, 950 km | 9 %, 44.6 h, 1,100 km |
+| as they are | | 29 %, 45.5 h, 879 km | 9 %, 44.9 h, 1,101 km |
+| 300 km further | behind | 51 %, 48.5 h, 657 km | 10 %, 45.1 h, 1,092 km |
+| 600 km further | well behind | 55 %, 49.3 h, 604 km | 10 %, 45.3 h, 1,093 km |
+
+4. **Standing changes behaviour.** Believing it is 300 km behind instead of 300 km ahead, the pilot rewarded
+   for winning ends void in 30.1 points more of its flights [+22.0, +38.1] and stays 5.4 hours longer in the
+   air [+3.6, +7.1]. It keeps flying past land it would otherwise have taken. The pilot rewarded for distance
+   hardly reacts: +1.1 points [+0.2, +2.0]. Against the true rivals the win-rewarded pilot wins most when it
+   is shown the truth (26.6 %) and less on either side (23.5 % shown nearer, 17.1 % shown further). On the
+   2025 races the same contrast gives +30.4 points [+24.5, +36.2].
+
 **Closed airspaces, optimiser at level 1, 66 launches.**
 
 | Airspace | Mean distance (void) | Minus the 2021 rule |
@@ -219,7 +249,7 @@ windows resampled.
 | Russia, Belarus, Ukraine open | 1,989 km (5 %) | +888 [+524, +1,239] |
 | Everything open | 2,100 km (5 %) | +1,000 [+602, +1,422] |
 
-4. **The closed airspaces cost about 900 to 1,000 km per flight**, most of it from the eastern airspaces.
+5. **The closed airspaces cost about 900 to 1,000 km per flight**, most of it from the eastern airspaces.
    On the 2025 weather the cost was 400 to 600 km.
 
 **The five race dates, level 1, one flight each.**
