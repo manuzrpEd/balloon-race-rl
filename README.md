@@ -49,8 +49,9 @@ were fixed before that weather was scored. The tables and intervals are in
 
 - **The yardstick is a route optimiser.** It uses no learning. Every three hours it takes the latest
   forecast, tries several hundred flight plans through the same balloon physics, keeps the one that ends
-  best even if the wind turns out somewhat different, flies three hours of it and plans again. A tool of this
-  kind advised the winners of the 2026 race. It is a fair yardstick because it gets exactly what the learned pilot gets:
+  best even if the wind turns out somewhat different, flies three hours of it and plans again. Real crews
+  lean on tools of this family: the scientists who supported the winners of the 2026 race
+  [tested a trajectory optimiser, NETBAT, on it](https://usys.ethz.ch/en/news-events/news/archive/2026/09/balloon-race.html). It is a fair yardstick because it gets exactly what the learned pilot gets:
   the same launches, the same forecasts, the same balloon and the same things it cannot know in advance. If
   learning cannot beat it, learning has not earned its place.
 - **The learned pilot does not beat the optimiser.** When the balloon behaves exactly as calculated, the

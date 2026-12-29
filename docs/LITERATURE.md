@@ -46,7 +46,7 @@ clearly only at the largest forecast error.
 |---|---|---|
 | Baumann and Stohl (1997), J. Applied Meteorology 36(6) | Trajectory model checked against 1995 race tracks | Summary |
 | Fribourg project (2019), frisam.ch | "Trajectory prediction and optimization of the ballast" for the 2019 race | Not readable (site down) |
-| NETBAT, ETH Zurich and University of Bern (2026) | Route optimiser on open ensemble forecasts; advised the 2026 winners | News article, full |
+| NETBAT, University of Bern and ETH Zurich ([news article, 2026](https://usys.ethz.ch/en/news-events/news/archive/2026/09/balloon-race.html)) | "NETwork optimizer for BAllooning Trajectories", on open ECMWF ensemble forecasts. Its authors supported the command centre of the 2026 winners and tested the tool there. The article does not describe its method | News article, full |
 | "Aerostat" dashboard (2026) | Displays fleet data and winds; no simulation of altitude choices | Full |
 | `bwicki/gb26debrief` (2026) | A team's debriefing website | Full |
 
