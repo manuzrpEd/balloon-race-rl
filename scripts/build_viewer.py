@@ -39,6 +39,9 @@ first = next(iter(parts.values()))
 launches = []
 for key, v in first.items():
     L = dict(id=key, label=label(v), split=v["split"], lat=v["lat"], lon=v["lon"], solo={}, race={})
+    if v["split"] == "race":                        # the official page of that edition (the first race was in 1906)
+        n = {2021: 64, 2022: 65, 2024: 67, 2025: 68, 2026: 69}[int(v["window"][:4])]
+        L.update(edition=f"{n}th", official=f"https://legends.gordonbennett.aero/{n}th-coupe-aeronautique-gordon-bennett/")
     if "solo" in parts:
         L["solo"] = {n: slim(t) for n, t in parts["solo"][key]["tracks"].items()}
     for p in ("race_see", "race_blind"):
