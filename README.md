@@ -17,15 +17,21 @@ from [NOAA's open archive on AWS](https://registry.opendata.aws/noaa-gfs-bdp-pds
 
 ## Where it stands
 
-Exploration on the 2025 weather is finished. The final run, with a budget fixed in advance, is scored on the
-2026 weather and the race dates. Until it is in, the numbers below are exploration, not results.
+The final run is complete. Its budget and its four tests were fixed in advance, and the 2026 weather was
+scored once. The numbers below are on that weather; the tables are in [Methods](docs/METHODS.md#results).
 
-![Optimiser and learned pilot at each level of uncertainty](docs/img/dose.png)
+![Optimiser and learned pilot at each level of uncertainty, 2026 weather](docs/img/dose_test.png)
 
-- **Flying far alone.** The route optimiser beats the learned pilot when the balloon is predictable. The gap
-  closes as the balloon gets less predictable.
-- **Racing rivals.** A pilot rewarded for winning wins more than its fair share, by taking more risk.
-- **Closed airspaces.** Opening Russia, Belarus and Ukraine adds several hundred kilometres per flight.
+- **Flying far alone.** The learned pilot does not beat the route optimiser. At the assumed uncertainty it is
+  38 km behind, with a 95 % interval from −254 to +176 km. With a balloon known exactly the optimiser is
+  clearly ahead, by 152 km.
+- **Less predictable balloons.** The gap closes by 28 km per level of uncertainty (interval 6 to 52). At the
+  highest level the two are level.
+- **Racing rivals.** A pilot rewarded for winning wins 26.6 % of races of eight, against 12.9 % for a pilot
+  with no race training. It does so by taking more risk: 29 % void flights against 7 %. Most of the gain
+  comes from the reward; seeing the rivals adds about 5 points.
+- **Closed airspaces.** Opening Russia, Belarus and Ukraine adds about 890 km per flight for the optimiser,
+  and opening everything about 1,000 km.
 
 ```
 sh scripts/run_final.sh                              # the final run, from scratch, resumable

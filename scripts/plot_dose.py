@@ -54,11 +54,12 @@ ax.plot(x, pil, color=ORANGE, linewidth=2, marker="o", markersize=7, markeredgec
 for i in range(5):
     ax.scatter([x[i]] * 3, seeds[i], s=16, color=ORANGE, alpha=0.45, linewidths=0, zorder=2)
 ax.text(0.45, opt[0] - 36, "Route optimiser", color=INK, fontsize=10.5)
-ax.text(0.12, pil[0] - 165, "Learned pilot (mean of 3 runs;\nsmall dots are the runs)", color=INK, fontsize=10.5, va="top")
+ax.text(0.12, pil[0] - (255 if FINAL else 165), "Learned pilot (mean of 3 runs;\nsmall dots are the runs)", color=INK, fontsize=10.5, va="top")
 ax.annotate(f"{opt[0]:,.0f}", (0, opt[0]), xytext=(-9, -3), textcoords="offset points", ha="right", color=INK2, fontsize=9)
 ax.annotate(f"{pil[0]:,.0f}", (0, pil[0]), xytext=(-9, -3), textcoords="offset points", ha="right", color=INK2, fontsize=9)
-ax.annotate(f"{opt[4]:,.0f}", (4, opt[4]), xytext=(9, -3), textcoords="offset points", ha="left", color=INK2, fontsize=9)
-ax.annotate(f"{pil[4]:,.0f}", (4, pil[4]), xytext=(9, -3), textcoords="offset points", ha="left", color=INK2, fontsize=9)
+gap = 6 * np.sign(opt[4] - pil[4]) if abs(opt[4] - pil[4]) < 40 else 0  # keep the two end labels apart
+ax.annotate(f"{opt[4]:,.0f}", (4, opt[4]), xytext=(9, -3 + gap), textcoords="offset points", ha="left", color=INK2, fontsize=9)
+ax.annotate(f"{pil[4]:,.0f}", (4, pil[4]), xytext=(9, -3 - gap), textcoords="offset points", ha="left", color=INK2, fontsize=9)
 ax.set_xlim(-0.35, 4.35)
 ax.set_xticks(x)
 ax.set_xticklabels(["0\nballoon known", "1\nassumed size", "2", "3", "4"], color=INK2, fontsize=9.5)

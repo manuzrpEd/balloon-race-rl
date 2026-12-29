@@ -174,3 +174,68 @@ The tests, also fixed in advance, all on the 2026 launches:
 4. **Airspace.** Distance with the east open, and with everything open, minus the 2021 rule.
 
 The five race dates give one flight each, so they are shown as a table without intervals.
+
+## Results
+
+All figures are from the final run on the 2026 weather, scored once. Intervals are 95 %, with weather
+windows resampled.
+
+![Optimiser and learned pilot at each level of uncertainty, 2026 weather](img/dose_test.png)
+
+**Learned pilot against optimiser, 66 launches.**
+
+| Level | Optimiser (void) | Pilot, three runs | Pilot mean (void) | Pilot minus optimiser |
+|---|---|---|---|---|
+| 0 | 1,313 km (6 %) | 1,117; 1,166; 1,201 | 1,161 km (6 %) | −152 [−266, −45] |
+| 1 | 1,101 km (9 %) | 1,036; 1,097; 1,055 | 1,062 km (10 %) | −38 [−254, +176] |
+| 2 | 967 km (6 %) | 903; 924; 830 | 886 km (8 %) | −81 [−240, +57] |
+| 3 | 809 km (8 %) | 710; 774; 835 | 773 km (9 %) | −36 [−251, +118] |
+| 4 | 745 km (11 %) | 701; 746; 751 | 733 km (15 %) | −12 [−111, +66] |
+
+1. **K2 is not passed.** At level 1 the pilot is 38 km behind and the interval spans zero. The optimiser is
+   clearly ahead only when the balloon is known exactly. Hindsight reaches 1,660 km at level 1, so both
+   methods leave about a third of the possible distance unused.
+2. **The trend is positive.** The difference moves towards the pilot by 28 km per level [+6, +52]. On the
+   2025 weather the slope was 65 km per level [+28, +112].
+
+**Races of eight, 660 races, fair share 12.5 %.**
+
+| Learner | Win share | Mean distance | Void | Minus control (points) |
+|---|---|---|---|---|
+| Control, no race training | 12.9 % [9.1, 16.7] | 1,111 km | 7 % | |
+| Rewarded for winning, sees rivals | 26.6 % [20.7, 33.6] | 879 km | 29 % | +13.7 [+8.0, +20.2] |
+| Rewarded for winning, rivals hidden | 21.7 % [17.3, 26.4] | 884 km | 20 % | +8.8 [+4.0, +13.6] |
+| Rewarded for distance, sees rivals | 14.9 % [9.9, 20.0] | 1,101 km | 9 % | +2.0 [−0.8, +4.8] |
+| Rewarded for distance, rivals hidden | 13.0 % [9.6, 16.6] | 1,085 km | 7 % | +0.1 [−3.0, +3.5] |
+
+3. **K3 is passed.** The reward for winning doubles the win share and costs distance and void flights.
+   Seeing the rivals adds 4.9 points [+0.4, +9.6] under that reward; on the 2025 races it added 0.5
+   [−2.0, +2.9], so the part played by the sight of rivals is weakly supported.
+
+**Closed airspaces, optimiser at level 1, 66 launches.**
+
+| Airspace | Mean distance (void) | Minus the 2021 rule |
+|---|---|---|
+| 2021 rule | 1,101 km (9 %) | |
+| Russia, Belarus, Ukraine open | 1,989 km (5 %) | +888 [+524, +1,239] |
+| Everything open | 2,100 km (5 %) | +1,000 [+602, +1,422] |
+
+4. **The closed airspaces cost about 900 to 1,000 km per flight**, most of it from the eastern airspaces.
+   On the 2025 weather the cost was 400 to 600 km.
+
+**The five race dates, level 1, one flight each.**
+
+| Race | Optimiser | Pilot, three runs | Hindsight |
+|---|---|---|---|
+| 2021 | 1,604 | 1,467; 1,587; 1,665 | 2,229 |
+| 2022 | 947 | 859; 1,076; 1,275 | 1,550 |
+| 2024 | 1,681 | 1,216; 1,694; 1,172 | 2,052 |
+| 2025 | 1,092 | void; void; void | 2,561 |
+| 2026 | 1,019 | 1,449; 1,461; 1,474 | 1,669 |
+
+On the 2025 date the wind led out over the North Sea and all three pilots ran out of land; the log entry of
+27 December follows those flights.
+
+**Limits.** The balloon physics and the sizes of the uncertainty are assumed, not fitted to real balloons.
+The intervals at levels 1 to 3 are wide, about ±200 km, so a difference of under 100 km in either direction
+would not have been detected.
