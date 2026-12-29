@@ -43,7 +43,7 @@ for key, v in first.items():
         n = {2021: 64, 2022: 65, 2024: 67, 2025: 68, 2026: 69}[int(v["window"][:4])]
         L.update(edition=f"{n}th", official=f"https://legends.gordonbennett.aero/{n}th-coupe-aeronautique-gordon-bennett/")
     if "solo" in parts:
-        L["solo"] = {n: slim(t) for n, t in parts["solo"][key]["tracks"].items()}
+        L["solo"] = {n: slim(t) for n, t in parts["solo"][key]["tracks"].items() if not n.startswith("hind")}
     for p in ("race_see", "race_blind"):
         if p in parts:
             L["race"].update({n: [slim(t) for t in seats] for n, seats in parts[p][key]["tracks"].items()})

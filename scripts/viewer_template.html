@@ -82,8 +82,6 @@ h2 { font-size: 12px; font-weight: 500; color: var(--text2); margin: 8px 0 2px; 
     <input type="range" id="level" min="0" max="4" step="1" value="1" style="width:100%;min-width:170px;height:33px;margin:0"></div>
   <div class="ctl solo"><span>Airspace (optimiser, level 1)</span>
     <div class="seg" id="rules"><button data-v="2021">2021 rule</button><button data-v="open_east">East open</button><button data-v="open">All open</button></div></div>
-  <div class="ctl solo"><span>Hindsight: true wind known</span>
-    <div class="seg" id="hind"><button data-v="0">Hide</button><button data-v="1">Show</button></div></div>
   <div class="ctl race"><span>Training of your pilot (orange)</span>
     <div class="seg" id="reward"><button data-v="control">Same as its rivals</button><button data-v="dist">+ races, paid for distance</button><button data-v="win">+ races, paid for winning</button></div></div>
   <div class="ctl race"><span>It sees its rivals</span>
@@ -116,7 +114,7 @@ h2 { font-size: 12px; font-weight: 500; color: var(--text2); margin: 8px 0 2px; 
 const DATA = /*DATA*/;
 const $ = id => document.getElementById(id);
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const state = { view: "solo", launch: 0, level: 1, rules: "2021", hind: "0", reward: "win", sight: "see", belief: "true", T: 0, playing: false };
+const state = { view: "solo", launch: 0, level: 1, rules: "2021", reward: "win", sight: "see", belief: "true", T: 0, playing: false };
 const M = DATA.map, RATIO = 1.3;
 let LAT_T = 72, LAT_B = 33, LON_L = -25, LON_R = 55;      // the part of the map on screen, set per launch
 const CLOSED = { "2021": [0,0,1,1,1,1,1], "open_east": [0,0,0,0,0,1,1], "open": [0,0,0,0,0,0,0] };
@@ -172,7 +170,6 @@ function tracks() {            // which balloons are on screen: {tr, label, colo
       out.push({ tr: s["opt_x" + n], label: "Optimiser", color: "--opt", width: 2.5 });
       for (let k = 0; k < 3; k++) out.push({ tr: s["pilot" + k + "_x" + n], label: "Learned pilot " + (k + 1), color: "--pilot", width: 2 });
     }
-    if (state.hind === "1" && (n === 1 || state.rules !== "2021")) out.push({ tr: s["hind_x1"], label: "Hindsight", color: "--neutral", width: 2, dash: true });
   } else {
     const seats = L.race[raceKey()];
     let r = 0;
@@ -231,7 +228,6 @@ function sync() {
   $("sight").querySelectorAll("button").forEach(b => b.disabled = !ctl);
   $("belief").querySelectorAll("button").forEach(b => b.disabled = !(win && state.sight === "see"));
   $("level").disabled = state.rules !== "2021"; $("lvl").textContent = state.rules !== "2021" ? 1 : state.level;
-  $("hind").querySelectorAll("button").forEach(b => b.disabled = !(state.level === 1 || state.rules !== "2021"));
   fit();
   shown = tracks();
   frame();
@@ -318,7 +314,7 @@ document.querySelectorAll(".seg").forEach(seg => seg.addEventListener("click", e
   if (seg.id === "reward" || seg.id === "sight") { if (!(state.reward === "win" && state.sight === "see")) state.belief = "true"; }
   sync();
 }));
-$("level").addEventListener("input", e => { state.level = +e.target.value; if (state.level !== 1) state.hind = "0"; sync(); });
+$("level").addEventListener("input", e => { state.level = +e.target.value; sync(); });
 $("launch").addEventListener("change", e => { state.launch = +e.target.value; state.T = 0; sync(); });
 $("t").addEventListener("input", e => { state.T = +e.target.value; draw(); });
 $("play").addEventListener("click", () => { state.playing = !state.playing; if (state.playing && state.T >= +$("t").max) state.T = 0; $("play").textContent = state.playing ? "Pause" : "Play"; last = 0; if (state.playing) requestAnimationFrame(tick); });
