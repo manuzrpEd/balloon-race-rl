@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gas balloon race: flight viewer</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f7f7f5; --surface: #ffffff; --line: #e3e3df; --text: #191919; --text2: #666666;
+  --sea: #d9e6f1; --land: #f1f0ec; --closed: #e8c8c2; --grid: #e6e6e6;
+  --opt: #257de0; --pilot: #f47230; --alt: #00b894; --neutral: #8a8a86; --ring: #ffffff;
+  --btn: #ffffff; --btn-on: #191919; --btn-on-text: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #121212; --surface: #191919; --line: #333330; --text: #efefef; --text2: #9c9c9c;
+    --sea: #17232e; --land: #2c2c2a; --closed: #55322e; --grid: #2e2e2e;
+    --opt: #338ced; --pilot: #e76624; --alt: #00a888; --neutral: #8f8f8b; --ring: #191919;
+    --btn: #232323; --btn-on: #efefef; --btn-on-text: #191919;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1280px; margin: 0 auto; padding: 20px 20px 32px; }
+h1 { font-size: 22px; margin: 0 0 4px; font-weight: 650; }
+.lede { color: var(--text2); margin: 0 0 16px; max-width: 78ch; }
+.controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-end; margin-bottom: 14px; }
+.ctl { display: flex; flex-direction: column; gap: 5px; }
+.ctl > span { font-size: 12px; color: var(--text2); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--btn); }
+.seg button { border: 0; background: transparent; color: var(--text); font: inherit; font-size: 14px; padding: 6px 12px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--btn-on); color: var(--btn-on-text); }
+.seg button:disabled { color: var(--text2); opacity: .45; cursor: default; }
+select { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--btn); color: var(--text); }
+input[type=range] { accent-color: var(--btn-on); }
+.grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr); gap: 16px; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.mapwrap { position: relative; }
+canvas { display: block; width: 100%; }
+#tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.15); display: none; white-space: nowrap; z-index: 2; }
+.note { margin: 0 0 10px; }
+.note b { font-weight: 650; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th { text-align: left; font-weight: 500; color: var(--text2); font-size: 12px; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+td { padding: 5px 6px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+td.num, th.num { text-align: right; }
+tr.me td { font-weight: 650; }
+.sw { display: inline-block; width: 18px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 7px; border-radius: 2px; }
+.sw.dash { border-top-style: dashed; }
+.sw.thin { border-top-width: 1.5px; }
+.time { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.time input { flex: 1; }
+.time button { font: inherit; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--btn-on); color: var(--btn-on-text); cursor: pointer; min-width: 74px; }
+#clock { min-width: 150px; font-variant-numeric: tabular-nums; color: var(--text2); font-size: 14px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--text2); margin-top: 8px; }
+.chip { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; border: 1px solid var(--line); }
+h2 { font-size: 13px; font-weight: 500; color: var(--text2); margin: 14px 0 4px; }
+.foot { color: var(--text2); font-size: 13px; margin-top: 16px; max-width: 90ch; }
+</style>
+</head>
+<body>
+<main>
+<h1>Gas balloon race: flight viewer</h1>
+<p class="lede">A gas balloon cannot steer. It climbs by dropping sand, descends by releasing gas, and rides whatever wind blows at its height. The winner lands furthest from the launch site, on dry land, outside closed airspace. These are replays from our simulator on real archived winds.</p>
+
+<div class="controls">
+  <div class="ctl"><span>What to watch</span>
+    <div class="seg" id="view"><button data-v="solo">Flying alone</button><button data-v="race">Race of eight</button></div></div>
+  <div class="ctl"><span>Launch</span><select id="launch"></select></div>
+  <div class="ctl solo"><span>How unpredictable the balloon is: level <b id="lvl">1</b></span>
+    <input type="range" id="level" min="0" max="4" step="1" value="1" style="width:190px"></div>
+  <div class="ctl solo"><span>Airspace (optimiser, level 1)</span>
+    <div class="seg" id="rules"><button data-v="2021">2021 rule</button><button data-v="open_east">East open</button><button data-v="open">All open</button></div></div>
+  <div class="ctl solo"><span>Hindsight (level 1)</span>
+    <div class="seg" id="hind"><button data-v="0">Hide</button><button data-v="1">Show</button></div></div>
+  <div class="ctl race"><span>The orange pilot was trained to</span>
+    <div class="seg" id="reward"><button data-v="control">Fly alone only</button><button data-v="dist">Fly far in races</button><button data-v="win">Win races</button></div></div>
+  <div class="ctl race"><span>It sees its rivals</span>
+    <div class="seg" id="sight"><button data-v="see">Yes</button><button data-v="blind">No</button></div></div>
+  <div class="ctl race"><span>What it is told about its rivals</span>
+    <div class="seg" id="belief"><button data-v="ahead">300 km nearer</button><button data-v="true">The truth</button><button data-v="behind">300 km further</button></div></div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <div class="mapwrap"><canvas id="map"></canvas><div id="tip"></div></div>
+    <div class="legend">
+      <span><i class="chip" style="background:var(--land)"></i>Open land</span>
+      <span><i class="chip" style="background:var(--closed)"></i>Closed airspace</span>
+      <span><i class="chip" style="background:var(--sea)"></i>Sea (no valid landing)</span>
+      <span>★ launch &nbsp; ● landed &nbsp; ✕ void flight</span>
+    </div>
+    <div class="time"><button id="play">Play</button><input type="range" id="t" min="0" max="100" step="0.25" value="0" aria-label="Time"><span id="clock"></span></div>
+  </div>
+  <div class="card">
+    <p class="note" id="note"></p>
+    <table><thead><tr><th>Balloon</th><th class="num">Now, km</th><th class="num">Sand, kg</th><th>End</th><th class="num">Result, km</th></tr></thead><tbody id="rows"></tbody></table>
+    <h2>Height above sea level, m, against hours since launch</h2>
+    <canvas id="alt" style="height:190px"></canvas>
+  </div>
+</div>
+<p class="foot" id="foot"></p>
+</main>
+<script>
+const DATA = /*DATA*/;
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const state = { view: "solo", launch: 0, level: 1, rules: "2021", hind: "0", reward: "win", sight: "see", belief: "true", T: 0, playing: false };
+const M = DATA.map, RATIO = 1.3;
+let LAT_T = 72, LAT_B = 33, LON_L = -25, LON_R = 55;      // the part of the map on screen, set per launch
+const CLOSED = { "2021": [0,0,1,1,1,1,1], "open_east": [0,0,0,0,0,1,1], "open": [0,0,0,0,0,0,0] };
+const END = { landed: "landed", sea: "sea", "closed airspace": "closed airspace", crash: "crash", "out of time": "out of time", flying: "still flying" };
+let zones = null, mapImg = {}, shown = [], dpr = 1;
+
+function decodeZones() {
+  zones = new Uint8Array(M.w * M.h); let k = 0;
+  for (let i = 0; i < M.rle.length; i += 2) { zones.fill(M.rle[i + 1], k, k + M.rle[i]); k += M.rle[i]; }
+}
+function hex(c) { const n = parseInt(c.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+function mapImage(rule) {
+  const key = rule + css("--sea");
+  if (mapImg[key]) return mapImg[key];
+  const c = document.createElement("canvas"); c.width = M.w; c.height = M.h;
+  const g = c.getContext("2d"), im = g.createImageData(M.w, M.h);
+  const sea = hex(css("--sea")), land = hex(css("--land")), cl = hex(css("--closed"));
+  for (let i = 0; i < zones.length; i++) {
+    const z = zones[i], col = z === 0 ? sea : CLOSED[rule][z] ? cl : land;
+    im.data[4 * i] = col[0]; im.data[4 * i + 1] = col[1]; im.data[4 * i + 2] = col[2]; im.data[4 * i + 3] = 255;
+  }
+  g.putImageData(im, 0, 0); mapImg[key] = c; return c;
+}
+function xy(lat, lon, W, H) { return [(lon - LON_L) / (LON_R - LON_L) * W, (LAT_T - lat) / (LAT_T - LAT_B) * H]; }
+function km(a, b, c, d) {
+  const r = Math.PI / 180, s = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(s));
+}
+function at(tr, T) {           // state of a track at absolute time T (hours)
+  const n = tr.la.length;
+  if (T <= tr.t0) return { i: 0, f: 0, done: false, pre: true };
+  if (T >= tr.te || n === 1) return { i: n - 1, f: 0, done: true };
+  let i = Math.floor(T - tr.t0), f = T - tr.t0 - i;
+  if (i >= n - 2) { i = n - 2; const a = tr.t0 + n - 2; f = (T - a) / Math.max(1e-6, tr.te - a); }
+  return { i, f, done: false };
+}
+function val(arr, p) { return p.f ? arr[p.i] + (arr[p.i + 1] - arr[p.i]) * p.f : arr[p.i]; }
+
+function tracks() {            // which balloons are on screen: {tr, label, color, dash, width, me}
+  const L = DATA.launches[state.launch], out = [];
+  if (state.view === "solo") {
+    const n = state.level, s = L.solo;
+    if (state.rules !== "2021") {
+      out.push({ tr: s["opt_x1"], label: "Optimiser, 2021 rule", color: "--opt", width: 2.5 });
+      out.push({ tr: s["opt_x1_" + state.rules], label: state.rules === "open" ? "Optimiser, all airspace open" : "Optimiser, east open", color: "--alt", width: 2.5 });
+    } else {
+      out.push({ tr: s["opt_x" + n], label: "Route optimiser", color: "--opt", width: 2.5 });
+      for (let k = 0; k < 3; k++) out.push({ tr: s["pilot" + k + "_x" + n], label: "Learned pilot, run " + (k + 1), color: "--pilot", width: k ? 1.5 : 2.5, thin: k > 0 });
+    }
+    if (state.hind === "1" && (n === 1 || state.rules !== "2021")) out.push({ tr: s["hind_x1"], label: "Hindsight (knows the true wind)", color: "--neutral", width: 2, dash: true });
+  } else {
+    const seats = L.race[raceKey()];
+    let r = 0;
+    seats.forEach(tr => out.push(tr.learner ? { tr, label: learnerName(), color: "--pilot", width: 3, me: true }
+                                            : { tr, label: "Rival " + (++r), color: "--neutral", width: 1.5, thin: true }));
+    out.sort((a, b) => (b.me ? 1 : 0) - (a.me ? 1 : 0));
+  }
+  return out.filter(o => o.tr);
+}
+function raceKey() {
+  if (state.reward === "control") return "control";
+  if (state.reward === "win" && state.sight === "see" && state.belief !== "true") return "see_win_" + state.belief;
+  return state.sight + "_" + state.reward;
+}
+function learnerName() { return state.reward === "control" ? "Pilot with no race training" : state.reward === "dist" ? "Pilot trained to fly far" : "Pilot trained to win"; }
+
+function note() {
+  const L = DATA.launches[state.launch];
+  let h;
+  if (state.view === "solo") {
+    if (state.rules !== "2021") h = "<b>What closed airspace costs.</b> The same optimiser, the same wind and the same balloon. In blue it must stay out of the closed countries; in green " + (state.rules === "open" ? "every airspace is open." : "Russia, Belarus and Ukraine are open.");
+    else h = "<b>Optimiser against learned pilot.</b> Both meet the same wind and the same balloon. The optimiser searches hundreds of flight plans on the latest forecast and re-plans every three hours. The learned pilot decides from its instruments and the next 24 hours of forecast. " +
+      (state.level === 0 ? "At level 0 the balloon behaves exactly as planned." : "At level " + state.level + " the gas leak, the sun's heating and rising or sinking air are unknown to both" + (state.level > 1 ? ", at " + state.level + " times the size we assume." : ", at the size we assume."));
+  } else {
+    h = "<b>A race of eight from one field.</b> Seven rivals are learned pilots trained alone. The orange pilot " +
+      (state.reward === "control" ? "is one more of the same, with no race training." : state.reward === "dist" ? "trained further in races, rewarded for its own distance." : "trained further in races, rewarded only when it wins.") +
+      (state.reward !== "control" ? (state.sight === "see" ? " It sees where its rivals stand." : " Its rivals are hidden from it.") : "") +
+      (raceKey().endsWith("behind") ? " Here it is told every rival is 300 km further than it is, so it believes it is behind." : raceKey().endsWith("ahead") ? " Here it is told every rival is 300 km nearer than it is, so it believes it is ahead." : "");
+  }
+  $("note").innerHTML = h;
+  $("foot").textContent = (L.split === "race" ? "This launch is a real race date and site. " : "This launch is a random site on 2026 weather that no pilot trained on. ") +
+    "Each replay is one flight, shown to illustrate behaviour; the results rest on hundreds of flights and are in the project's methods page. The balloon physics is assumed from first principles and is not fitted to real balloons.";
+}
+
+function frame() {             // fit the map to every flight of this launch in this view, so switching options keeps the map still
+  const L = DATA.launches[state.launch], all = state.view === "solo" ? Object.values(L.solo) : [].concat(...Object.values(L.race));
+  let a = L.lat, b = L.lat, c = L.lon, d = L.lon;
+  all.forEach(tr => { for (let i = 0; i < tr.la.length; i++) { a = Math.min(a, tr.la[i]); b = Math.max(b, tr.la[i]); c = Math.min(c, tr.lo[i]); d = Math.max(d, tr.lo[i]); } });
+  a -= 2.5; b += 2.5; c -= 4; d += 4;
+  const N = M.lat0, S = M.lat0 - (M.h - 1) * M.step, Wd = M.lon0, E = M.lon0 + (M.w - 1) * M.step;
+  let hs = Math.max(b - a, 13), mid = (a + b) / 2, kx = Math.cos(mid * Math.PI / 180), ws = Math.max(d - c, hs * RATIO / kx);
+  hs = Math.min(Math.max(hs, ws * kx / RATIO), N - S); ws = Math.min(hs * RATIO / kx, E - Wd);
+  let top = Math.min(N, mid + hs / 2), bot = top - hs; if (bot < S) { bot = S; top = S + hs; }
+  let left = Math.max(Wd, (c + d) / 2 - ws / 2), right = left + ws; if (right > E) { right = E; left = E - ws; }
+  LAT_T = top; LAT_B = bot; LON_L = left; LON_R = right;
+}
+function range() {
+  let a = Infinity, b = -Infinity;
+  shown.forEach(o => { a = Math.min(a, o.tr.t0); b = Math.max(b, o.tr.te); });
+  return [a, b];
+}
+function sync() {
+  document.querySelectorAll(".seg").forEach(seg => seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(state[seg.id]) === b.dataset.v)));
+  document.querySelectorAll(".ctl.solo").forEach(e => e.style.display = state.view === "solo" ? "" : "none");
+  document.querySelectorAll(".ctl.race").forEach(e => e.style.display = state.view === "race" ? "" : "none");
+  const win = state.reward === "win", ctl = state.reward !== "control";
+  $("sight").querySelectorAll("button").forEach(b => b.disabled = !ctl);
+  $("belief").querySelectorAll("button").forEach(b => b.disabled = !(win && state.sight === "see"));
+  $("level").disabled = state.rules !== "2021"; $("lvl").textContent = state.rules !== "2021" ? 1 : state.level;
+  $("hind").querySelectorAll("button").forEach(b => b.disabled = !(state.level === 1 || state.rules !== "2021"));
+  shown = tracks();
+  frame();
+  const [a, b] = range();
+  $("t").max = Math.ceil((b - a) * 4) / 4; if (state.T > +$("t").max) state.T = +$("t").max;
+  $("t").value = state.T;
+  note(); draw();
+}
+function fmtClock(h) { const d = Math.floor(h / 24); return (d ? d + " d " : "") + Math.floor(h % 24) + " h " + String(Math.round(h % 1 * 60)).padStart(2, "0") + " min after launch"; }
+
+function draw() {
+  const [t0] = range(), T = t0 + state.T, L = DATA.launches[state.launch];
+  const cv = $("map"), W = cv.clientWidth, H = Math.round(W / RATIO);
+  dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + "px"; }
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const rule = state.view === "solo" && state.rules !== "2021" ? state.rules : "2021";
+  const sx = (LON_L - M.lon0) / M.step, sy = (M.lat0 - LAT_T) / M.step, sw = (LON_R - LON_L) / M.step, sh = (LAT_T - LAT_B) / M.step;
+  g.imageSmoothingEnabled = true; g.drawImage(mapImage(rule), sx, sy, sw, sh, 0, 0, W, H);
+  const ring = css("--ring"), text = css("--text");
+  const order = shown.slice().reverse();                        // highlighted balloons drawn last
+  order.forEach(o => {
+    const tr = o.tr, p = at(tr, T), col = css(o.color);
+    g.beginPath();
+    for (let i = 0; i <= p.i; i++) { const [x, y] = xy(tr.la[i], tr.lo[i], W, H); i ? g.lineTo(x, y) : g.moveTo(x, y); }
+    const lat = val(tr.la, p), lon = val(tr.lo, p), [x, y] = xy(lat, lon, W, H);
+    g.lineTo(x, y);
+    g.lineWidth = o.width; g.strokeStyle = col; g.globalAlpha = o.thin ? 0.75 : 1; g.lineJoin = "round"; g.setLineDash(o.dash ? [6, 4] : []); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+    o._x = x; o._y = y; o._p = p; o._lat = lat; o._lon = lon;
+    const r = o.thin ? 4 : 5.5, voidEnd = p.done && tr.end !== "landed";
+    if (voidEnd) {
+      g.lineWidth = 4.5; g.strokeStyle = ring; cross(g, x, y, r); g.lineWidth = 2.2; g.strokeStyle = col; cross(g, x, y, r);
+    } else {
+      g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = col; g.fill(); g.lineWidth = 2; g.strokeStyle = ring; g.stroke();
+      if (!p.done) { g.beginPath(); g.arc(x, y, r - 2.6, 0, 7); g.fillStyle = ring; g.fill(); }
+    }
+  });
+  const [lx, ly] = xy(L.lat, L.lon, W, H);
+  g.fillStyle = text; g.font = "16px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("★", lx, ly);
+  $("clock").textContent = fmtClock(state.T);
+  // table
+  $("rows").innerHTML = shown.map(o => {
+    const tr = o.tr, p = o._p, now = km(L.lat, L.lon, o._lat, o._lon), cls = "sw" + (o.dash ? " dash" : "") + (o.thin ? " thin" : "");
+    return `<tr class="${o.me ? "me" : ""}"><td><i class="${cls}" style="border-color:${css(o.color)}"></i>${o.label}</td><td class="num">${Math.round(now).toLocaleString("en")}</td><td class="num">${Math.round(val(tr.s, p))}</td><td>${p.done ? END[tr.end] : "flying"}</td><td class="num">${p.done ? (tr.km ? tr.km.toLocaleString("en") : "void") : ""}</td></tr>`;
+  }).join("");
+  drawAlt(T, t0);
+}
+function cross(g, x, y, r) { g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r); g.stroke(); }
+
+function drawAlt(T, t0) {
+  const cv = $("alt"), W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const l = 40, r = 8, top = 8, bot = 22, span = +$("t").max || 1, zmax = 6000;
+  const X = h => l + h / span * (W - l - r), Y = z => top + (1 - z / zmax) * (H - top - bot);
+  g.font = "11px system-ui"; g.fillStyle = css("--text2"); g.strokeStyle = css("--grid"); g.lineWidth = 1;
+  g.textAlign = "right"; g.textBaseline = "middle";
+  [0, 2000, 4000, 6000].forEach(z => { g.beginPath(); g.moveTo(l, Y(z)); g.lineTo(W - r, Y(z)); g.stroke(); g.fillText(z.toLocaleString("en"), l - 6, Y(z)); });
+  g.textAlign = "center"; g.textBaseline = "top";
+  for (let h = 0; h <= span; h += span > 60 ? 24 : 12) g.fillText(h + " h", X(h), H - bot + 6);
+  shown.slice().reverse().forEach(o => {
+    const tr = o.tr, n = tr.la.length; g.beginPath();
+    for (let i = 0; i < n; i++) { const h = (i === n - 1 ? tr.te : tr.t0 + i) - t0, x = X(h), y = Y(tr.z[i] * 10); i ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.strokeStyle = css(o.color); g.lineWidth = o.thin ? 1 : 2; g.globalAlpha = o.thin ? 0.6 : 1; g.setLineDash(o.dash ? [5, 4] : []); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+  });
+  g.strokeStyle = css("--text"); g.lineWidth = 1; g.beginPath(); g.moveTo(X(state.T), top); g.lineTo(X(state.T), H - bot); g.stroke();
+}
+
+// interaction
+document.querySelectorAll(".seg").forEach(seg => seg.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  state[seg.id] = b.dataset.v;
+  if (seg.id === "rules" && state.rules !== "2021") state.level = 1, $("level").value = 1;
+  if (seg.id === "reward" || seg.id === "sight") { if (!(state.reward === "win" && state.sight === "see")) state.belief = "true"; }
+  sync();
+}));
+$("level").addEventListener("input", e => { state.level = +e.target.value; if (state.level !== 1) state.hind = "0"; sync(); });
+$("launch").addEventListener("change", e => { state.launch = +e.target.value; state.T = 0; sync(); });
+$("t").addEventListener("input", e => { state.T = +e.target.value; draw(); });
+$("play").addEventListener("click", () => { state.playing = !state.playing; if (state.playing && state.T >= +$("t").max) state.T = 0; $("play").textContent = state.playing ? "Pause" : "Play"; last = 0; if (state.playing) requestAnimationFrame(tick); });
+let last = 0;
+function tick(ts) {
+  if (!state.playing) return;
+  if (last) state.T = Math.min(+$("t").max, state.T + (ts - last) / 1000 * 6);     // six flight hours per second
+  last = ts; $("t").value = state.T; draw();
+  if (state.T >= +$("t").max) { state.playing = false; $("play").textContent = "Play"; return; }
+  requestAnimationFrame(tick);
+}
+$("alt").addEventListener("click", e => { const b = $("alt").getBoundingClientRect(), span = +$("t").max; state.T = Math.max(0, Math.min(span, (e.clientX - b.left - 40) / (b.width - 48) * span)); $("t").value = state.T; draw(); });
+$("map").addEventListener("mousemove", e => {
+  const b = $("map").getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = null, bd = 18 * 18;
+  shown.forEach(o => { const d = (o._x - x) ** 2 + (o._y - y) ** 2; if (d < bd) { bd = d; best = o; } });
+  const tip = $("tip");
+  if (!best) { tip.style.display = "none"; return; }
+  const L = DATA.launches[state.launch], tr = best.tr, p = best._p;
+  tip.innerHTML = `<b>${best.label}</b><br>${Math.round(km(L.lat, L.lon, best._lat, best._lon)).toLocaleString("en")} km from launch<br>${(Math.round(val(tr.z, p)) * 10).toLocaleString("en")} m high, ${Math.round(val(tr.s, p))} kg of sand` + (p.done ? `<br>${END[tr.end]}` + (tr.km ? "" : ", void") : "");
+  tip.style.display = "block"; tip.style.left = Math.min(b.width - 210, x + 14) + "px"; tip.style.top = (y + 14) + "px";
+});
+$("map").addEventListener("mouseleave", () => $("tip").style.display = "none");
+window.addEventListener("resize", draw);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { mapImg = {}; draw(); });
+
+decodeZones();
+// a link can open a given scene: #view=race&launch=3&reward=win&T=30
+new URLSearchParams(location.hash.slice(1)).forEach((v, k) => { if (k in state) state[k] = typeof state[k] === "number" ? +v : v; });
+$("launch").innerHTML = DATA.launches.map((L, i) => `<option value="${i}">${L.label}</option>`).join("");
+if (!Object.keys(DATA.launches[0].solo).length) { state.view = "race"; document.querySelector('#view button[data-v="solo"]').disabled = true; }
+$("launch").value = state.launch; $("level").value = state.level;
+sync();
+</script>
+</body>
+</html>
