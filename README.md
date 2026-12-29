@@ -75,13 +75,6 @@ were fixed before that weather was scored. The tables and intervals are in
   question of optimiser against learned pilot, a difference of under 100 km in either direction would not
   have been detected.
 
-## See it
-
-**[The flight viewer](https://manuzrped.github.io/balloon-race-rl/viewer/)** replays the flights behind these
-results in the browser: the optimiser against the learned pilots at each level of unpredictability, the
-closed airspaces opened, and races of eight where you choose how your pilot was trained and what it believes
-about its rivals.
-
 ## Run it
 
 Wind data: [NOAA Global Forecast System](https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast),
@@ -95,3 +88,19 @@ sh scripts/run_standing.sh                           # the standing test, on the
 .venv/Scripts/python scripts/final_report.py         # the tables
 sh scripts/run_viewer.sh                             # replays the flights and builds docs/viewer/index.html
 ```
+
+## The flight viewer
+
+**[Open the flight viewer](https://manuzrped.github.io/balloon-race-rl/viewer/)**. It runs in the browser, with
+nothing to install.
+
+[![The flight viewer: a race of eight, then the optimiser against three learned pilots](docs/img/viewer.gif)](https://manuzrped.github.io/balloon-race-rl/viewer/)
+
+It replays the flights behind these results. Press Play, or drag the time slider, and the map, the ranking and
+the height chart move together. You choose:
+
+- **Solo flight or race of eight**, from the five real race dates and sites or from 2026 weather.
+- **How unpredictable the balloon is**, to watch the optimiser against the three learned pilots at each level.
+- **The airspace rule**, to see where the optimiser goes when the closed countries are opened.
+- **How your pilot was trained and what it believes about its rivals**, to watch it take more risk when it
+  thinks it is behind.
