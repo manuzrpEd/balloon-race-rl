@@ -2,7 +2,9 @@
 
 Reinforcement-learning pilots for the
 [Gordon Bennett gas balloon race](https://en.wikipedia.org/wiki/Gordon_Bennett_Cup_(ballooning)), flown on real archived winds and
-real archived forecasts. Private project.
+real archived forecasts.
+
+**[Open the flight viewer](https://manuzrped.github.io/balloon-race-rl/viewer/)** to replay the flights and races in the browser.
 
 - [Problem statement](docs/PROBLEM.md)
 - [Methods](docs/METHODS.md): the simulator, the route optimiser, the learned pilot, the rivals, the final run
