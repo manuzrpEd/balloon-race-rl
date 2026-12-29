@@ -8,7 +8,7 @@
 :root {
   color-scheme: light;
   --page: #f7f7f5; --surface: #ffffff; --line: #e3e3df; --text: #191919; --text2: #666666;
-  --sea: #d9e6f1; --land: #f1f0ec; --closed: #e8c8c2; --grid: #e6e6e6;
+  --sea: #d9e6f1; --land: #f1f0ec; --closed: #e8c8c2; --opened: #f3e2de; --grid: #e6e6e6;
   --opt: #257de0; --pilot: #f47230; --alt: #00b894; --neutral: #8a8a86; --ring: #ffffff;
   --btn: #ffffff; --btn-on: #191919; --btn-on-text: #ffffff;
 }
@@ -16,7 +16,7 @@
   :root {
     color-scheme: dark;
     --page: #121212; --surface: #191919; --line: #333330; --text: #efefef; --text2: #9c9c9c;
-    --sea: #17232e; --land: #2c2c2a; --closed: #55322e; --grid: #2e2e2e;
+    --sea: #17232e; --land: #2c2c2a; --closed: #55322e; --opened: #3b2f2d; --grid: #2e2e2e;
     --opt: #338ced; --pilot: #e76624; --alt: #00a888; --neutral: #8f8f8b; --ring: #191919;
     --btn: #232323; --btn-on: #efefef; --btn-on-text: #191919;
   }
@@ -79,7 +79,7 @@ h2 { font-size: 13px; font-weight: 500; color: var(--text2); margin: 14px 0 4px;
     <input type="range" id="level" min="0" max="4" step="1" value="1" style="width:100%;min-width:170px;height:33px;margin:0"></div>
   <div class="ctl solo"><span>Airspace (optimiser, level 1)</span>
     <div class="seg" id="rules"><button data-v="2021">2021 rule</button><button data-v="open_east">East open</button><button data-v="open">All open</button></div></div>
-  <div class="ctl solo"><span>Hindsight (level 1)</span>
+  <div class="ctl solo"><span>Hindsight: true wind known</span>
     <div class="seg" id="hind"><button data-v="0">Hide</button><button data-v="1">Show</button></div></div>
   <div class="ctl race"><span>Training of the orange pilot</span>
     <div class="seg" id="reward"><button data-v="control">Same as its rivals</button><button data-v="dist">Plus races, paid for distance</button><button data-v="win">Plus races, paid for winning</button></div></div>
@@ -95,6 +95,7 @@ h2 { font-size: 13px; font-weight: 500; color: var(--text2); margin: 14px 0 4px;
     <div class="legend">
       <span><i class="chip" style="background:var(--land)"></i>Open land</span>
       <span><i class="chip" style="background:var(--closed)"></i>Closed airspace</span>
+      <span id="openedkey"><i class="chip" style="background:var(--opened)"></i>Closed under the 2021 rule, open for the green balloon</span>
       <span><i class="chip" style="background:var(--sea)"></i>Sea (no valid landing)</span>
       <span>★ launch &nbsp; ● landed &nbsp; ✕ void flight</span>
     </div>
@@ -102,7 +103,7 @@ h2 { font-size: 13px; font-weight: 500; color: var(--text2); margin: 14px 0 4px;
   </div>
   <div class="card">
     <p class="note" id="note"></p>
-    <table><thead><tr><th class="num">#</th><th>Balloon</th><th class="num">Now, km</th><th class="num">Sand, kg</th><th>End</th><th class="num">Result, km</th></tr></thead><tbody id="rows"></tbody></table>
+    <table><thead><tr><th class="num" id="rankh">#</th><th>Balloon</th><th class="num">Now, km</th><th class="num">Sand, kg</th><th>End</th><th class="num">Result, km</th></tr></thead><tbody id="rows"></tbody></table>
     <h2>Height above sea level, m, against hours since launch</h2>
     <canvas id="alt" style="height:190px"></canvas>
   </div>
@@ -129,9 +130,9 @@ function mapImage(rule) {
   if (mapImg[key]) return mapImg[key];
   const c = document.createElement("canvas"); c.width = M.w; c.height = M.h;
   const g = c.getContext("2d"), im = g.createImageData(M.w, M.h);
-  const sea = hex(css("--sea")), land = hex(css("--land")), cl = hex(css("--closed"));
+  const sea = hex(css("--sea")), land = hex(css("--land")), cl = hex(css("--closed")), op = hex(css("--opened"));
   for (let i = 0; i < zones.length; i++) {
-    const z = zones[i], col = z === 0 ? sea : CLOSED[rule][z] ? cl : land;
+    const z = zones[i], col = z === 0 ? sea : CLOSED[rule][z] ? cl : CLOSED["2021"][z] ? op : land;
     im.data[4 * i] = col[0]; im.data[4 * i + 1] = col[1]; im.data[4 * i + 2] = col[2]; im.data[4 * i + 3] = 255;
   }
   g.putImageData(im, 0, 0); mapImg[key] = c; return c;
@@ -157,12 +158,12 @@ function tracks() {            // which balloons are on screen: {tr, label, colo
     const n = state.level, s = L.solo;
     if (state.rules !== "2021") {
       out.push({ tr: s["opt_x1"], label: "Optimiser, 2021 rule", color: "--opt", width: 2.5 });
-      out.push({ tr: s["opt_x1_" + state.rules], label: state.rules === "open" ? "Optimiser, all airspace open" : "Optimiser, east open", color: "--alt", width: 2.5 });
+      out.push({ tr: s["opt_x1_" + state.rules], label: state.rules === "open" ? "Optimiser, all open" : "Optimiser, east open", color: "--alt", width: 2.5 });
     } else {
-      out.push({ tr: s["opt_x" + n], label: "Route optimiser", color: "--opt", width: 2.5 });
-      for (let k = 0; k < 3; k++) out.push({ tr: s["pilot" + k + "_x" + n], label: "Learned pilot, run " + (k + 1), color: "--pilot", width: k ? 1.5 : 2.5, thin: k > 0 });
+      out.push({ tr: s["opt_x" + n], label: "Optimiser", color: "--opt", width: 2.5 });
+      for (let k = 0; k < 3; k++) out.push({ tr: s["pilot" + k + "_x" + n], label: "Learned pilot " + (k + 1), color: "--pilot", width: k ? 1.5 : 2.5, thin: k > 0 });
     }
-    if (state.hind === "1" && (n === 1 || state.rules !== "2021")) out.push({ tr: s["hind_x1"], label: "Hindsight (knows the true wind)", color: "--neutral", width: 2, dash: true });
+    if (state.hind === "1" && (n === 1 || state.rules !== "2021")) out.push({ tr: s["hind_x1"], label: "Hindsight", color: "--neutral", width: 2, dash: true });
   } else {
     const seats = L.race[raceKey()];
     let r = 0;
@@ -227,6 +228,8 @@ function sync() {
   const [a, b] = range();
   $("t").max = Math.ceil((b - a) * 4) / 4; if (state.T > +$("t").max) state.T = +$("t").max;
   $("t").value = state.T;
+  $("openedkey").style.display = state.view === "solo" && state.rules !== "2021" ? "" : "none";
+  $("rankh").textContent = state.view === "race" ? "#" : "";
   note(); draw();
 }
 function fmtClock(h) { const d = Math.floor(h / 24); return (d ? d + " d " : "") + Math.floor(h % 24) + " h " + String(Math.round(h % 1 * 60)).padStart(2, "0") + " min after launch"; }
