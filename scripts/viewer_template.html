@@ -337,7 +337,7 @@ $("map").addEventListener("mousemove", e => {
   const tip = $("tip");
   if (!best) { tip.style.display = "none"; return; }
   const L = DATA.launches[state.launch], tr = best.tr, p = best._p;
-  tip.innerHTML = `<b>${best.label}</b><br>${Math.round(km(L.lat, L.lon, best._lat, best._lon)).toLocaleString("en")} km from launch<br>${(Math.round(val(tr.z, p)) * 10).toLocaleString("en")} m high, ${Math.round(val(tr.s, p))} kg of sand` + (p.done ? `<br>${END[tr.end]}` + (tr.km ? "" : ", void") : "");
+  tip.innerHTML = `<b>${best.label}</b><br>${Math.round(km(L.lat, L.lon, best._lat, best._lon)).toLocaleString("en")} km from launch<br>${(Math.round(val(tr.z, p)) * 10).toLocaleString("en")} m above sea level<br>${Math.round(val(tr.s, p))} kg of sand left` + (p.done ? `<br>${END[tr.end]}` + (tr.km ? "" : ", void") : "");
   tip.style.display = "block"; tip.style.left = Math.min(b.width / Z - 210, x + 14) + "px"; tip.style.top = (y + 14) + "px";
 });
 $("map").addEventListener("mouseleave", () => $("tip").style.display = "none");
