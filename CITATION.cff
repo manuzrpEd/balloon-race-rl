@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "Gas balloon race RL: learning pilots for the Gordon Bennett race on real archived winds"
+abstract: >-
+  Reinforcement-learning pilots for the Gordon Bennett gas balloon race, flown in a simulator on real
+  archived winds and forecasts. The pilots are compared with a route optimiser that re-plans on each new
+  forecast, raced against rivals under rewards for distance and for winning, and flown with and without
+  closed airspace.
+authors:
+  - family-names: Sanchez
+    given-names: Manuel
+version: "1.0.0"
+date-released: "2026-12-29"
+license: MIT
+repository-code: "https://github.com/manuzrpEd/balloon-race-rl"
+url: "https://manuzrped.github.io/balloon-race-rl/viewer/"
+keywords:
+  - reinforcement learning
+  - gas balloon
+  - Gordon Bennett Cup
+  - trajectory optimisation
+  - weather forecasts

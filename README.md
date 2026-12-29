@@ -105,3 +105,9 @@ the height chart move together. You choose:
 - **The airspace rule**, to see where the optimiser goes when the closed countries are opened.
 - **How your pilot was trained and what it believes about its rivals**, to watch it take more risk when it
   thinks it is behind.
+
+## Citation and licence
+
+To cite this work, use [CITATION.cff](CITATION.cff), or the "Cite this repository" button on GitHub. The code is
+under the [MIT licence](LICENSE). The wind data and the borders are not ours and keep their own terms, listed in
+[Literature and prior art](docs/LITERATURE.md#data-licences).
