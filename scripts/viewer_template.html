@@ -45,6 +45,7 @@ canvas { display: block; width: 100%; }
 .note { margin: 0 0 10px; }
 .note b { font-weight: 650; }
 table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { white-space: nowrap; }
 th { text-align: left; font-weight: 500; color: var(--text2); font-size: 12px; padding: 4px 6px; border-bottom: 1px solid var(--line); }
 td { padding: 5px 6px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 td.num, th.num { text-align: right; }
@@ -68,7 +69,7 @@ h2 { font-size: 13px; font-weight: 500; color: var(--text2); margin: 14px 0 4px;
 <body>
 <main>
 <h1>Gas balloon race: flight viewer</h1>
-<p class="lede">A gas balloon cannot steer. It climbs by dropping sand, descends by releasing gas, and rides whatever wind blows at its height. The winner lands furthest from the launch site, on dry land, outside closed airspace. These are replays from our simulator on real archived winds.</p>
+<p class="lede">A gas balloon cannot steer. It climbs by dropping sand, descends by releasing gas, and rides whatever wind blows at its height. The winner lands furthest from the launch site, on dry land, outside closed airspace. These are replays from our simulator on real archived winds. In a race of eight, the seven grey rivals are pilots that learned by flying alone, each trying to land as far as it can. The orange pilot is the one whose training you choose.</p>
 
 <div class="controls">
   <div class="ctl"><span>What to watch</span>
@@ -80,8 +81,8 @@ h2 { font-size: 13px; font-weight: 500; color: var(--text2); margin: 14px 0 4px;
     <div class="seg" id="rules"><button data-v="2021">2021 rule</button><button data-v="open_east">East open</button><button data-v="open">All open</button></div></div>
   <div class="ctl solo"><span>Hindsight (level 1)</span>
     <div class="seg" id="hind"><button data-v="0">Hide</button><button data-v="1">Show</button></div></div>
-  <div class="ctl race"><span>The orange pilot was trained to</span>
-    <div class="seg" id="reward"><button data-v="control">Fly alone only</button><button data-v="dist">Fly far in races</button><button data-v="win">Win races</button></div></div>
+  <div class="ctl race"><span>Training of the orange pilot</span>
+    <div class="seg" id="reward"><button data-v="control">Same as its rivals</button><button data-v="dist">Plus races, paid for distance</button><button data-v="win">Plus races, paid for winning</button></div></div>
   <div class="ctl race"><span>It sees its rivals</span>
     <div class="seg" id="sight"><button data-v="see">Yes</button><button data-v="blind">No</button></div></div>
   <div class="ctl race"><span>What it is told about its rivals</span>
@@ -101,7 +102,7 @@ h2 { font-size: 13px; font-weight: 500; color: var(--text2); margin: 14px 0 4px;
   </div>
   <div class="card">
     <p class="note" id="note"></p>
-    <table><thead><tr><th>Balloon</th><th class="num">Now, km</th><th class="num">Sand, kg</th><th>End</th><th class="num">Result, km</th></tr></thead><tbody id="rows"></tbody></table>
+    <table><thead><tr><th class="num">#</th><th>Balloon</th><th class="num">Now, km</th><th class="num">Sand, kg</th><th>End</th><th class="num">Result, km</th></tr></thead><tbody id="rows"></tbody></table>
     <h2>Height above sea level, m, against hours since launch</h2>
     <canvas id="alt" style="height:190px"></canvas>
   </div>
@@ -116,7 +117,7 @@ const state = { view: "solo", launch: 0, level: 1, rules: "2021", hind: "0", rew
 const M = DATA.map, RATIO = 1.3;
 let LAT_T = 72, LAT_B = 33, LON_L = -25, LON_R = 55;      // the part of the map on screen, set per launch
 const CLOSED = { "2021": [0,0,1,1,1,1,1], "open_east": [0,0,0,0,0,1,1], "open": [0,0,0,0,0,0,0] };
-const END = { landed: "landed", sea: "sea", "closed airspace": "closed airspace", crash: "crash", "out of time": "out of time", flying: "still flying" };
+const END = { landed: "landed", sea: "sea", "closed airspace": "closed zone", crash: "crash", "out of time": "out of time", flying: "still flying" };
 let zones = null, mapImg = {}, shown = [], dpr = 1;
 
 function decodeZones() {
@@ -177,7 +178,7 @@ function raceKey() {
   if (state.reward === "win" && state.sight === "see" && state.belief !== "true") return "see_win_" + state.belief;
   return state.sight + "_" + state.reward;
 }
-function learnerName() { return state.reward === "control" ? "Pilot with no race training" : state.reward === "dist" ? "Pilot trained to fly far" : "Pilot trained to win"; }
+function learnerName() { return "Orange pilot"; }
 
 function note() {
   const L = DATA.launches[state.launch];
@@ -187,8 +188,8 @@ function note() {
     else h = "<b>Optimiser against learned pilot.</b> Both meet the same wind and the same balloon. The optimiser searches hundreds of flight plans on the latest forecast and re-plans every three hours. The learned pilot decides from its instruments and the next 24 hours of forecast. " +
       (state.level === 0 ? "At level 0 the balloon behaves exactly as planned." : "At level " + state.level + " the gas leak, the sun's heating and rising or sinking air are unknown to both" + (state.level > 1 ? ", at " + state.level + " times the size we assume." : ", at the size we assume."));
   } else {
-    h = "<b>A race of eight from one field.</b> Seven rivals are learned pilots trained alone. The orange pilot " +
-      (state.reward === "control" ? "is one more of the same, with no race training." : state.reward === "dist" ? "trained further in races, rewarded for its own distance." : "trained further in races, rewarded only when it wins.") +
+    h = "<b>A race of eight from one field.</b> The table ranks the balloons as the race goes. The seven rivals learned by flying alone. The orange pilot " +
+      (state.reward === "control" ? "had exactly the same training, with no races." : state.reward === "dist" ? "trained further in races, rewarded for its own distance." : "trained further in races, rewarded only when it wins.") +
       (state.reward !== "control" ? (state.sight === "see" ? " It sees where its rivals stand." : " Its rivals are hidden from it.") : "") +
       (raceKey().endsWith("behind") ? " Here it is told every rival is 300 km further than it is, so it believes it is behind." : raceKey().endsWith("ahead") ? " Here it is told every rival is 300 km nearer than it is, so it believes it is ahead." : "");
   }
@@ -264,9 +265,13 @@ function draw() {
   g.fillStyle = text; g.font = "16px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("★", lx, ly);
   $("clock").textContent = fmtClock(state.T);
   // table
-  $("rows").innerHTML = shown.map(o => {
-    const tr = o.tr, p = o._p, now = km(L.lat, L.lon, o._lat, o._lon), cls = "sw" + (o.dash ? " dash" : "") + (o.thin ? " thin" : "");
-    return `<tr class="${o.me ? "me" : ""}"><td><i class="${cls}" style="border-color:${css(o.color)}"></i>${o.label}</td><td class="num">${Math.round(now).toLocaleString("en")}</td><td class="num">${Math.round(val(tr.s, p))}</td><td>${p.done ? END[tr.end] : "flying"}</td><td class="num">${p.done ? (tr.km ? tr.km.toLocaleString("en") : "void") : ""}</td></tr>`;
+  // live ranking: distance now while flying, the result once landed, zero once void
+  const rowsNow = shown.map(o => { const tr = o.tr, p = o._p, now = km(L.lat, L.lon, o._lat, o._lon);
+    return { o, tr, p, now, score: p.done ? tr.km : now, out: p.done && !tr.km }; });
+  const ranked = state.view === "race" ? rowsNow.slice().sort((a, b) => (a.out - b.out) || (b.score - a.score)) : rowsNow;
+  $("rows").innerHTML = ranked.map((r, i) => {
+    const { o, tr, p, now } = r, cls = "sw" + (o.dash ? " dash" : "") + (o.thin ? " thin" : "");
+    return `<tr class="${o.me ? "me" : ""}"><td class="num">${state.view !== "race" ? "" : r.out ? "–" : i + 1}</td><td><i class="${cls}" style="border-color:${css(o.color)}"></i>${o.label}</td><td class="num">${Math.round(now).toLocaleString("en")}</td><td class="num">${Math.round(val(tr.s, p))}</td><td>${p.done ? END[tr.end] : "flying"}</td><td class="num">${p.done ? (tr.km ? tr.km.toLocaleString("en") : "void") : ""}</td></tr>`;
   }).join("");
   drawAlt(T, t0);
 }
