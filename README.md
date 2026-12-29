@@ -9,7 +9,6 @@ real archived forecasts.
 - [Problem statement](docs/PROBLEM.md)
 - [Methods](docs/METHODS.md): the simulator, the route optimiser, the learned pilot, the rivals, the final run
 - [Literature and prior art](docs/LITERATURE.md)
-- [Decisions and results log](docs/DECISIONS.md)
 
 Wind data: [NOAA Global Forecast System](https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast),
 from [NOAA's open archive on AWS](https://registry.opendata.aws/noaa-gfs-bdp-pds/). Borders and coastlines:

@@ -1,8 +1,7 @@
 # Methods
 
 How the race is simulated, how the two kinds of pilot work, and how we compare them. The goal and the
-questions are in [PROBLEM.md](PROBLEM.md). Every choice and every number is dated in
-[DECISIONS.md](DECISIONS.md).
+questions are in [PROBLEM.md](PROBLEM.md).
 
 ## The race in the simulator
 
@@ -148,7 +147,7 @@ The control is the third solo pilot with no race training at all.
 
 ## The final run
 
-Every run marked "exploration" in the log was made while we were still choosing. The reported
+Every run made while we were still choosing is exploration. The reported
 results come from one command, with the budget fixed before the 2026 weather or the race dates were scored:
 
 ```
@@ -233,8 +232,9 @@ windows resampled.
 | 2025 | 1,092 | void; void; void | 2,561 |
 | 2026 | 1,019 | 1,449; 1,461; 1,474 | 1,669 |
 
-On the 2025 date the wind led out over the North Sea and all three pilots ran out of land; the log entry of
-27 December follows those flights.
+On the 2025 date the wind led out over the North Sea and all three pilots ran out of land. Two flew
+out over open water with most of their sand and never had land ahead again; the third came down over Orkney
+and drifted off the island during the descent.
 
 **Limits.** The balloon physics and the sizes of the uncertainty are assumed, not fitted to real balloons.
 The intervals at levels 1 to 3 are wide, about ±200 km, so a difference of under 100 km in either direction

@@ -1,5 +1,5 @@
 #!/bin/sh
-# The standing test (docs/DECISIONS.md, 2026-12-29): the final run's sighted pilots, rivals shown nearer or further.
+# The standing test, fixed on 2026-12-29 before its flights (docs/METHODS.md): the final run's sighted pilots, rivals shown nearer or further.
 PY=./.venv/Scripts/python
 export GBRACE_VIEW=short
 export GBRACE_NOISE=1
