@@ -84,7 +84,7 @@ h2 { font-size: 12px; font-weight: 500; color: var(--text2); margin: 8px 0 2px; 
     <div class="seg" id="rules"><button data-v="2021">2021 rule</button><button data-v="open_east">East open</button><button data-v="open">All open</button></div></div>
   <div class="ctl solo"><span>Hindsight: true wind known</span>
     <div class="seg" id="hind"><button data-v="0">Hide</button><button data-v="1">Show</button></div></div>
-  <div class="ctl race"><span>Training of the orange pilot</span>
+  <div class="ctl race"><span>Training of your pilot (orange)</span>
     <div class="seg" id="reward"><button data-v="control">Same as its rivals</button><button data-v="dist">+ races, paid for distance</button><button data-v="win">+ races, paid for winning</button></div></div>
   <div class="ctl race"><span>It sees its rivals</span>
     <div class="seg" id="sight"><button data-v="see">Yes</button><button data-v="blind">No</button></div></div>
@@ -187,7 +187,7 @@ function raceKey() {
   if (state.reward === "win" && state.sight === "see" && state.belief !== "true") return "see_win_" + state.belief;
   return state.sight + "_" + state.reward;
 }
-function learnerName() { return "Orange pilot"; }
+function learnerName() { return "Your pilot"; }
 
 function note() {
   const L = DATA.launches[state.launch];
@@ -197,7 +197,7 @@ function note() {
     else h = "<b>Optimiser against learned pilot.</b> Both meet the same wind and the same balloon. The optimiser searches hundreds of flight plans on the latest forecast and re-plans every three hours. The learned pilot decides from its instruments and the next 24 hours of forecast. " +
       (state.level === 0 ? "At level 0 the balloon behaves exactly as planned." : "At level " + state.level + " the gas leak, the sun's heating and rising or sinking air are unknown to both" + (state.level > 1 ? ", at " + state.level + " times the size we assume." : ", at the size we assume."));
   } else {
-    h = "<b>A race of eight from one field.</b> The table ranks the balloons as the race goes. The seven rivals learned by flying alone. The orange pilot " +
+    h = "<b>A race of eight from one field.</b> The table ranks the balloons as the race goes. The seven rivals learned by flying alone. Your pilot, in orange, " +
       (state.reward === "control" ? "had exactly the same training, with no races." : state.reward === "dist" ? "trained further in races, rewarded for its own distance." : "trained further in races, rewarded only when it wins.") +
       (state.reward !== "control" ? (state.sight === "see" ? " It sees where its rivals stand." : " Its rivals are hidden from it.") : "") +
       (raceKey().endsWith("behind") ? " Here it is told every rival is 300 km further than it is, so it believes it is behind." : raceKey().endsWith("ahead") ? " Here it is told every rival is 300 km nearer than it is, so it believes it is ahead." : "");
