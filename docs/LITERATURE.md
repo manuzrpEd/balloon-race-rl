@@ -1,7 +1,7 @@
 # Literature and prior art
 
-Checked on 2026-12-22, with a second pass on 2026-12-29 for the sources the first pass had left out. Each entry says what was read: **full** (page or repository read), **abstract**, or
-**summary** (known only through a search summary). Nothing here was found by contacting anyone.
+Each entry says what was read: **full** (page or repository read), **abstract**, or **summary** (known only
+through a search summary). Nothing here was found by contacting anyone.
 
 ## How the search was done
 
@@ -9,18 +9,17 @@ Checked on 2026-12-22, with a second pass on 2026-12-29 for the sources the firs
   repositories opened and read.
 - arXiv API: about 30 queries. Empty arXiv results are weak evidence.
 - Web: about 20 searches, most of them thorough.
-- Second pass, 2026-12-29, on the sources left out of the first:
-  - Scholarly indexes. Google Scholar refused automated reading (it redirects to a sign-in step). In its
-    place: 3 OpenAlex queries, 1 Semantic Scholar query and 6 scholar-style web searches in English, German
-    and French. On the broadest OpenAlex query the first 10 of 59 results were read.
-  - SSRN refused automated reading (HTTP 403). In its place: 2 web searches and 1 OpenAlex query on balloon
-    races, tournaments and risk taking. SSRN itself was not searched from the inside.
-  - Ballooning communities: 5 web searches in three languages and 4 pages read in full (two team blogs, an
-    organiser's page, a race tracker page). Reddit was not queried directly.
-  - Result: no learning agent, no automated strategy optimiser beyond those listed below, and no economics
-    or tournament paper on balloon racing. Two new neighbours, both outside the race: a CNES poster (2025)
-    on learned position-holding for stratospheric balloons, seen as a search summary, and the engineering
-    note on vertical motion listed under physics.
+- Scholarly indexes: Google Scholar refuses automated reading (it redirects to a sign-in step). In its
+  place: 3 OpenAlex queries, 1 Semantic Scholar query and 6 scholar-style web searches in English, German
+  and French. On the broadest OpenAlex query the first 10 of 59 results were read.
+- SSRN refuses automated reading (HTTP 403). In its place: 2 web searches and 1 OpenAlex query on balloon
+  races, tournaments and risk taking. SSRN itself was not searched from the inside.
+- Ballooning communities: 5 web searches in three languages and 4 pages read in full (two team blogs, an
+  organiser's page, a race tracker page). Reddit was not queried directly.
+
+What the search found: no learning agent for the race, no automated strategy optimiser beyond those listed
+below, and no economics or tournament paper on balloon racing. One neighbour is known only as a search
+summary and is not in the tables: a CNES poster (2025) on learned position-holding for stratospheric balloons.
 
 ## Balloon control with reinforcement learning
 
@@ -56,9 +55,9 @@ None of these is a learning agent, and none models rivals.
 ## Gas balloon physics
 
 - "Modeling the Vertical Motion of a Zero Pressure Gas Balloon" (Engineering Notes; manned hydrogen balloon
-  below 6,000 m, compared with real flights). Not readable: the host's certificate is broken. Seen again on
-  2026-12-29 as a search summary: a vertical model fitted with data from a race flight, with no learning and
-  no race objective.
+  below 6,000 m, compared with real flights). Not readable: the host's certificate is broken. Known from a
+  search summary: a vertical model fitted with data from a race flight, with no learning and no race
+  objective.
 - NASA BalloonAscent report (2005) and a NASA zero-pressure model (1983). The copy fetched is a scan with no
   text layer.
 
@@ -77,7 +76,7 @@ So the vertical model in this project is built from first principles, not copied
 
 ### The official rules
 
-The FAI site refused automated reading again on 2026-12-29, for the 2024 event rules and for the model rules.
+The FAI site refuses automated reading, so the 2024 event rules and the model rules could not be read there.
 One edition was read in full from an organiser's own site: "Rules for the 54th Coupe Aéronautique Gordon
 Bennett", Bristol 2010, approved by the FAI ballooning commission in March 2010, 11 pages, which includes the
 general rules of 1980 as amended in 2008 and 2010. So the rules below are from the primary text of 2010, and
@@ -117,5 +116,5 @@ in its question and setting, not in its mechanics.
 | Data | Licence | Checked |
 |---|---|---|
 | NOAA GFS on AWS (`noaa-gfs-bdp-pds`) | Open data, no restrictions on use; attribution asked, no endorsement implied | AWS registry page for the sibling GEFS dataset, via summary; the GFS page itself not read |
-| Natural Earth | Public domain | Stated on its site; not re-read today |
+| Natural Earth | Public domain | Stated on its site |
 | Wikipedia results table | CC BY-SA 4.0 | Standard |

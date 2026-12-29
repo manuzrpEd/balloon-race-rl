@@ -74,5 +74,4 @@ The project stops if K2 and K3 both fail.
 
 - Everything is done independently. Never contact, or suggest contacting, any person or organisation.
 - No scraped data. Only published statistics and openly licensed data, with the licence checked first.
-- The repository and the flight viewer are public since 2026-12-29. Nothing else is published until we decide to.
 - Windows 11 laptop, 4 physical cores, no GPU. Runs of hours to overnight are fine.

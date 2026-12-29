@@ -181,8 +181,9 @@ The tests, also fixed in advance, all on the 2026 launches:
    same with rivals hidden, and the difference between the two.
 4. **Standing.** For the pilots rewarded for winning that see their rivals: share of void flights when the
    rivals are shown 300 km further, minus when they are shown 300 km nearer. Passed if the interval is above
-   zero. This test was added after the final run and fixed before any of its flights was flown; it trains
-   nothing and uses the final run's pilots as they are (`sh scripts/run_standing.sh`).
+   zero. It trains nothing and uses the final run's pilots as they are (`sh scripts/run_standing.sh`).
+   Unlike the other tests, it was fixed when the results of test 3 were known, and before any of its own
+   flights was flown.
 5. **Airspace.** Distance with the east open, and with everything open, minus the 2021 rule.
 
 The five race dates give one flight each, so they are shown as a table without intervals.

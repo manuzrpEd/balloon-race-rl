@@ -1,7 +1,7 @@
 #!/bin/sh
 # The final results, from scratch, with one command:   sh scripts/run_final.sh
 #
-# Budget fixed in advance, on 2026-12-26: 120 million decisions per solo pilot, 60 million
+# Budget fixed in advance: 120 million decisions per solo pilot, 60 million
 # race decisions per rival learner, three seeds of everything, short forecast view, optimiser hedged 2 m/s
 # and re-planning every 3 hours. Every method is scored on the 2025, 2026 and race-date launches.
 # Each finished step leaves a marker in runs/final/done, so the same command resumes after an interruption.
