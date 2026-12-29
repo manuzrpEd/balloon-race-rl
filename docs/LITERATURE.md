@@ -1,6 +1,6 @@
 # Literature and prior art
 
-Checked on 2026-12-22. Each entry says what was read: **full** (page or repository read), **abstract**, or
+Checked on 2026-12-22, with a second pass on 2026-12-29 for the sources the first pass had left out. Each entry says what was read: **full** (page or repository read), **abstract**, or
 **summary** (known only through a search summary). Nothing here was found by contacting anyone.
 
 ## How the search was done
@@ -9,7 +9,18 @@ Checked on 2026-12-22. Each entry says what was read: **full** (page or reposito
   repositories opened and read.
 - arXiv API: about 30 queries. Empty arXiv results are weak evidence.
 - Web: about 20 searches, most of them thorough.
-- Not searched: ballooning forums, Google Scholar, SSRN.
+- Second pass, 2026-12-29, on the sources left out of the first:
+  - Scholarly indexes. Google Scholar refused automated reading (it redirects to a sign-in step). In its
+    place: 3 OpenAlex queries, 1 Semantic Scholar query and 6 scholar-style web searches in English, German
+    and French. On the broadest OpenAlex query the first 10 of 59 results were read.
+  - SSRN refused automated reading (HTTP 403). In its place: 2 web searches and 1 OpenAlex query on balloon
+    races, tournaments and risk taking. SSRN itself was not searched from the inside.
+  - Ballooning communities: 5 web searches in three languages and 4 pages read in full (two team blogs, an
+    organiser's page, a race tracker page). Reddit was not queried directly.
+  - Result: no learning agent, no automated strategy optimiser beyond those listed below, and no economics
+    or tournament paper on balloon racing. Two new neighbours, both outside the race: a CNES poster (2025)
+    on learned position-holding for stratospheric balloons, seen as a search summary, and the engineering
+    note on vertical motion listed under physics.
 
 ## Balloon control with reinforcement learning
 
@@ -45,7 +56,9 @@ None of these is a learning agent, and none models rivals.
 ## Gas balloon physics
 
 - "Modeling the Vertical Motion of a Zero Pressure Gas Balloon" (Engineering Notes; manned hydrogen balloon
-  below 6,000 m, compared with real flights). Not readable: the host's certificate is broken.
+  below 6,000 m, compared with real flights). Not readable: the host's certificate is broken. Seen again on
+  2026-12-29 as a search summary: a vertical model fitted with data from a race flight, with no learning and
+  no race objective.
 - NASA BalloonAscent report (2005) and a NASA zero-pressure model (1983). The copy fetched is a scan with no
   text layer.
 
@@ -62,14 +75,39 @@ So the vertical model in this project is built from first principles, not copied
 | Envelope volume | 1,000 m3, hydrogen | Secondary sources | Summary |
 | Winners 2017 to 2026 | 1,145 to 2,661 km, 36 to 86 h | Wikipedia results table (CC BY-SA) | Summary, not checked line by line |
 
-The official rulebook (FAI) refused automated reading, so no rule here comes from the primary source.
+### The official rules
+
+The FAI site refused automated reading again on 2026-12-29, for the 2024 event rules and for the model rules.
+One edition was read in full from an organiser's own site: "Rules for the 54th Coupe Aéronautique Gordon
+Bennett", Bristol 2010, approved by the FAI ballooning commission in March 2010, 11 pages, which includes the
+general rules of 1980 as amended in 2008 and 2010. So the rules below are from the primary text of 2010, and
+their wording for 2021 to 2026 is not confirmed.
+
+| Rule, 2010 edition | Section | In this project |
+|---|---|---|
+| "The winner shall be the team covering the greatest distance" | 1.3 | Same |
+| Distance is the arc of the great circle from launch to landing | 5.1 | Same |
+| "Pilots landing on water such as lakes, seas, or rivers will not receive a result" | 7.1 | Same: a sea ending is void. Lakes and rivers are not on our map |
+| Envelope of at most 1,000 m3, hydrogen or helium, not pressurised | 3.1 | Same, hydrogen |
+| Ballast is water or fine sand only; no mass limit is stated | 3.5 | Sand, 450 to 600 kg at launch |
+| Pilots obey each country's aviation rules; no list of closed countries | 6.3 | The closed countries come from a 2021 press report |
+| Penalties: from 2 % of the best distance for technical infringements, 5 % for serious ones, and disqualification "as a guide" for intentional airspace violations | 6.4 | Simpler and harsher: entering closed airspace voids the flight |
+| No maximum flight duration | | The weather window ends a flight after about four days |
+| Each balloon carries the organiser's tracker, and the organisers publish the balloons' altitudes during the flight | 4.1 | Pilots in our races can see where their rivals are |
+| Two pilots per balloon, up to three teams per national club | 2.1 | Not modelled |
+
+Known only from search summaries: the 2024 event rules follow model rules dated 14 March 2024, keep the
+1,000 m3 limit and the sand-or-water ballast, and carry a penalty guide for prohibited zones; an FAI news
+item of 2024 says teams could not cross a border to the east. Not confirmed: today's definition of the
+closed countries and the exact penalty for entering them, whether a rule covers the use of rivals' live
+positions, and the text of the FAI Sporting Code, Section 1.
 
 ## What is new in this project
 
 - A manned gas balloon at low altitude with sand and gas that run out.
 - The race objective with dry-land landing and closed airspace.
 - Rivals who compete, and a win-only objective.
-- Rule-change questions (airspace).
+- Counterfactuals: rule-change questions such as opening closed airspace.
 
 Maximising distance and ballast-limited control each exist separately in the work above. The project is new
 in its question and setting, not in its mechanics.
