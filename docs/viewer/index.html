@@ -23,10 +23,10 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
-main { max-width: 1280px; margin: 0 auto; padding: 20px 20px 32px; }
-h1 { font-size: 22px; margin: 0 0 4px; font-weight: 650; }
-.lede { color: var(--text2); margin: 0 0 16px; }
-.controls { display: flex; flex-wrap: wrap; gap: 24px 16px; align-items: flex-end; margin-bottom: 14px; }
+main { margin: 0 auto; padding: 10px 16px 10px; }
+h1 { font-size: 19px; margin: 0 0 2px; font-weight: 650; }
+.lede { color: var(--text2); margin: 0 0 8px; font-size: 13.5px; line-height: 1.35; }
+.controls { display: flex; flex-wrap: wrap; gap: 20px 12px; align-items: flex-end; margin-bottom: 14px; }
 .ctl { display: flex; flex-direction: column; gap: 5px; flex: 1 1 auto; min-width: 0; }
 .ctl > span { font-size: 12px; color: var(--text2); }
 .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--btn); }
@@ -36,33 +36,36 @@ h1 { font-size: 22px; margin: 0 0 4px; font-weight: 650; }
 .seg button:disabled { color: var(--text2); opacity: .45; cursor: default; }
 select { width: 100%; min-width: 190px; font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--btn); color: var(--text); }
 input[type=range] { accent-color: var(--btn-on); }
-.grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr); gap: 16px; }
-@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.grid { display: grid; grid-template-columns: auto minmax(300px, 1fr); gap: 12px; align-items: stretch; }
+.side { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.altwrap { flex: 1 1 auto; min-height: 70px; position: relative; }
+.altwrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .altwrap { min-height: 170px; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
 .mapwrap { position: relative; }
 canvas { display: block; width: 100%; }
 #tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.15); display: none; white-space: nowrap; z-index: 2; }
-.note { margin: 0 0 10px; }
+.note { margin: 0 0 6px; font-size: 13px; line-height: 1.35; }
 .note b { font-weight: 650; }
-table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
 th, td { white-space: nowrap; }
-th { text-align: left; font-weight: 500; color: var(--text2); font-size: 12px; padding: 4px 6px; border-bottom: 1px solid var(--line); }
-td { padding: 5px 6px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 500; color: var(--text2); font-size: 12px; padding: 2px 6px; border-bottom: 1px solid var(--line); }
+td { padding: 3px 6px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 td.num, th.num { text-align: right; }
 tr.me td { font-weight: 650; }
 .sw { display: inline-block; width: 18px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 7px; border-radius: 2px; }
 .sw.dash { border-top-style: dashed; }
 .sw.thin { border-top-width: 1.5px; }
-.time { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.time { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
 .time input { flex: 1; }
 .time button { font: inherit; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--btn-on); color: var(--btn-on-text); cursor: pointer; min-width: 74px; }
 #clock { min-width: 150px; font-variant-numeric: tabular-nums; color: var(--text2); font-size: 14px; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--text2); margin-top: 8px; }
+.legend { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 12px; color: var(--text2); margin-top: 6px; }
 .chip { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; border: 1px solid var(--line); }
 #racelink { position: absolute; top: 100%; left: 0; margin-top: 3px; font-size: 11.5px; color: var(--text2); white-space: nowrap; }
 #racelink a { color: var(--text2); }
-.controls { margin-bottom: 26px; }
-h2 { font-size: 13px; font-weight: 500; color: var(--text2); margin: 14px 0 4px; }
+.controls { margin-bottom: 22px; }
+h2 { font-size: 12px; font-weight: 500; color: var(--text2); margin: 8px 0 2px; }
 .foot { color: var(--text2); font-size: 13px; margin-top: 16px; }
 </style>
 </head>
@@ -82,15 +85,15 @@ h2 { font-size: 13px; font-weight: 500; color: var(--text2); margin: 14px 0 4px;
   <div class="ctl solo"><span>Hindsight: true wind known</span>
     <div class="seg" id="hind"><button data-v="0">Hide</button><button data-v="1">Show</button></div></div>
   <div class="ctl race"><span>Training of the orange pilot</span>
-    <div class="seg" id="reward"><button data-v="control">Same as its rivals</button><button data-v="dist">Plus races, paid for distance</button><button data-v="win">Plus races, paid for winning</button></div></div>
+    <div class="seg" id="reward"><button data-v="control">Same as its rivals</button><button data-v="dist">+ races, paid for distance</button><button data-v="win">+ races, paid for winning</button></div></div>
   <div class="ctl race"><span>It sees its rivals</span>
     <div class="seg" id="sight"><button data-v="see">Yes</button><button data-v="blind">No</button></div></div>
-  <div class="ctl race"><span>What it is told about its rivals</span>
-    <div class="seg" id="belief"><button data-v="ahead">300 km nearer</button><button data-v="true">The truth</button><button data-v="behind">300 km further</button></div></div>
+  <div class="ctl race"><span>Its rivals are shown to it</span>
+    <div class="seg" id="belief"><button data-v="ahead">300 km nearer</button><button data-v="true">As they are</button><button data-v="behind">300 km further</button></div></div>
 </div>
 
 <div class="grid">
-  <div class="card">
+  <div class="card" id="mapcard">
     <div class="mapwrap"><canvas id="map"></canvas><div id="tip"></div></div>
     <div class="legend">
       <span><i class="chip" style="background:var(--land)"></i>Open land</span>
@@ -101,11 +104,11 @@ h2 { font-size: 13px; font-weight: 500; color: var(--text2); margin: 14px 0 4px;
     </div>
     <div class="time"><button id="play">Play</button><input type="range" id="t" min="0" max="100" step="0.25" value="0" aria-label="Time"><span id="clock"></span></div>
   </div>
-  <div class="card">
+  <div class="card side">
     <p class="note" id="note"></p>
     <table><thead><tr><th class="num" id="rankh">#</th><th>Balloon</th><th class="num">Now, km</th><th class="num">Sand, kg</th><th>End</th></tr></thead><tbody id="rows"></tbody></table>
     <h2>Height above sea level, m, against hours since launch</h2>
-    <canvas id="alt" style="height:190px"></canvas>
+    <div class="altwrap"><canvas id="alt"></canvas></div>
   </div>
 </div>
 </main>
@@ -118,7 +121,13 @@ const M = DATA.map, RATIO = 1.3;
 let LAT_T = 72, LAT_B = 33, LON_L = -25, LON_R = 55;      // the part of the map on screen, set per launch
 const CLOSED = { "2021": [0,0,1,1,1,1,1], "open_east": [0,0,0,0,0,1,1], "open": [0,0,0,0,0,0,0] };
 const END = { landed: "landed", sea: "sea", "closed airspace": "closed zone", crash: "crash", "out of time": "out of time", flying: "still flying" };
-let zones = null, mapImg = {}, shown = [], dpr = 1;
+let zones = null, mapImg = {}, shown = [], dpr = 1, Z = 1;
+function fit() {               // scale the whole page so that it fills the window with nothing to scroll
+  if (innerWidth <= 900) { document.body.style.zoom = ""; Z = 1; return; }
+  Z = Math.max(0.5, Math.min(1.6, innerHeight / 800));
+  if (innerWidth / Z < 1150) Z = innerWidth / 1150;
+  document.body.style.zoom = Z;
+}
 
 function decodeZones() {
   zones = new Uint8Array(M.w * M.h); let k = 0;
@@ -223,6 +232,7 @@ function sync() {
   $("belief").querySelectorAll("button").forEach(b => b.disabled = !(win && state.sight === "see"));
   $("level").disabled = state.rules !== "2021"; $("lvl").textContent = state.rules !== "2021" ? 1 : state.level;
   $("hind").querySelectorAll("button").forEach(b => b.disabled = !(state.level === 1 || state.rules !== "2021"));
+  fit();
   shown = tracks();
   frame();
   const [a, b] = range();
@@ -230,15 +240,20 @@ function sync() {
   $("t").value = state.T;
   $("openedkey").style.display = state.view === "solo" && state.rules !== "2021" ? "" : "none";
   $("rankh").textContent = state.view === "race" ? "#" : "";
-  note(); draw();
+  note(); draw(); draw();
 }
 function fmtClock(h) { const d = Math.floor(h / 24); return (d ? d + " d " : "") + Math.floor(h % 24) + " h " + String(Math.round(h % 1 * 60)).padStart(2, "0") + " min after launch"; }
 
 function draw() {
   const [t0] = range(), T = t0 + state.T, L = DATA.launches[state.launch];
-  const cv = $("map"), W = cv.clientWidth, H = Math.round(W / RATIO);
-  dpr = window.devicePixelRatio || 1;
-  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + "px"; }
+  const cv = $("map"), card = $("mapcard"), wide = innerWidth > 900;
+  // size the map so the whole page fits the window: as tall as the space under the controls allows
+  const full = document.querySelector("main").clientWidth - 22, below = (card.getBoundingClientRect().bottom - cv.getBoundingClientRect().bottom) / Z;
+  const avail = innerHeight / Z - (cv.getBoundingClientRect().top + scrollY) / Z - Math.min(below, 90) - 12;
+  const W = Math.round(wide ? Math.max(300, Math.min(full - 12 - 330, avail * RATIO)) : full), H = Math.round(W / RATIO);
+  card.style.width = wide ? (W + 22) + "px" : "";
+  dpr = (window.devicePixelRatio || 1) * Z;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + "px"; cv.style.width = W + "px"; }
   const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const rule = state.view === "solo" && state.rules !== "2021" ? state.rules : "2021";
   const sx = (LON_L - M.lon0) / M.step, sy = (M.lat0 - LAT_T) / M.step, sw = (LON_R - LON_L) / M.step, sh = (LAT_T - LAT_B) / M.step;
@@ -279,7 +294,7 @@ function cross(g, x, y, r) { g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x +
 
 function drawAlt(T, t0) {
   const cv = $("alt"), W = cv.clientWidth, H = cv.clientHeight;
-  if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   const l = 40, r = 8, top = 8, bot = 22, span = +$("t").max || 1, zmax = 6000;
   const X = h => l + h / span * (W - l - r), Y = z => top + (1 - z / zmax) * (H - top - bot);
@@ -316,18 +331,18 @@ function tick(ts) {
   if (state.T >= +$("t").max) { state.playing = false; $("play").textContent = "Play"; return; }
   requestAnimationFrame(tick);
 }
-$("alt").addEventListener("click", e => { const b = $("alt").getBoundingClientRect(), span = +$("t").max; state.T = Math.max(0, Math.min(span, (e.clientX - b.left - 40) / (b.width - 48) * span)); $("t").value = state.T; draw(); });
+$("alt").addEventListener("click", e => { const b = $("alt").getBoundingClientRect(), span = +$("t").max; state.T = Math.max(0, Math.min(span, ((e.clientX - b.left) / Z - 40) / (b.width / Z - 48) * span)); $("t").value = state.T; draw(); });
 $("map").addEventListener("mousemove", e => {
-  const b = $("map").getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = null, bd = 18 * 18;
+  const b = $("map").getBoundingClientRect(), x = (e.clientX - b.left) / Z, y = (e.clientY - b.top) / Z; let best = null, bd = 18 * 18;
   shown.forEach(o => { const d = (o._x - x) ** 2 + (o._y - y) ** 2; if (d < bd) { bd = d; best = o; } });
   const tip = $("tip");
   if (!best) { tip.style.display = "none"; return; }
   const L = DATA.launches[state.launch], tr = best.tr, p = best._p;
   tip.innerHTML = `<b>${best.label}</b><br>${Math.round(km(L.lat, L.lon, best._lat, best._lon)).toLocaleString("en")} km from launch<br>${(Math.round(val(tr.z, p)) * 10).toLocaleString("en")} m high, ${Math.round(val(tr.s, p))} kg of sand` + (p.done ? `<br>${END[tr.end]}` + (tr.km ? "" : ", void") : "");
-  tip.style.display = "block"; tip.style.left = Math.min(b.width - 210, x + 14) + "px"; tip.style.top = (y + 14) + "px";
+  tip.style.display = "block"; tip.style.left = Math.min(b.width / Z - 210, x + 14) + "px"; tip.style.top = (y + 14) + "px";
 });
 $("map").addEventListener("mouseleave", () => $("tip").style.display = "none");
-window.addEventListener("resize", draw);
+window.addEventListener("resize", () => { fit(); draw(); draw(); });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { mapImg = {}; draw(); });
 
 decodeZones();
