@@ -1,5 +1,7 @@
 # Gas balloon race RL
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25762169.svg)](https://doi.org/10.5281/zenodo.25762169)
+
 Reinforcement-learning pilots for the
 [Gordon Bennett gas balloon race](https://en.wikipedia.org/wiki/Gordon_Bennett_Cup_(ballooning)), flown on real archived winds and
 real archived forecasts.
@@ -108,6 +110,9 @@ the height chart move together. You choose:
 
 ## Citation and licence
 
-To cite this work, use [CITATION.cff](CITATION.cff), or the "Cite this repository" button on GitHub. The code is
-under the [MIT licence](LICENSE). The wind data and the borders are not ours and keep their own terms, listed in
+> Sanchez, M. (2026). *Gas balloon race RL: learning pilots for the Gordon Bennett race on real archived winds*
+> (v1.0.0). Zenodo. https://doi.org/10.5281/zenodo.25762170
+
+That DOI points to version 1.0.0, archived on Zenodo on 29 December 2026. The badge at the top always leads to the
+latest version. The same details are in [CITATION.cff](CITATION.cff). The code is under the [MIT licence](LICENSE). The wind data and the borders are not ours and keep their own terms, listed in
 [Literature and prior art](docs/LITERATURE.md#data-licences).

@@ -12,6 +12,7 @@ authors:
     given-names: Manuel
 version: "1.0.0"
 date-released: "2026-12-29"
+doi: 10.5281/zenodo.25762170
 license: MIT
 repository-code: "https://github.com/manuzrpEd/balloon-race-rl"
 url: "https://manuzrped.github.io/balloon-race-rl/viewer/"
